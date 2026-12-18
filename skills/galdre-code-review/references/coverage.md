@@ -7,8 +7,8 @@ Many items can point at one finding.
 `assets/coverage.py` makes this mechanical:
 
 - An item is a finding (a `### <n>.` heading), a body row of any table (except under a Terms or Glossary heading), or
-  a top-level entry of a list under a heading that names checks, ruled-out leads or other perspectives ("Checked and
-  clean", "Leads checked and ruled out", "Outside my perspective"). Its id is the report number and a hash of its
+  a top-level entry of a list under a heading that names checks, ruled-out leads or other categories ("Checked and
+  clean", "Leads checked and ruled out", "Outside my category"). Its id is the report number and a hash of its
   text, so reordering keeps the item, and an edit makes a new item.
 - `coverage.py init <workspace>` writes the ledger with each item open (`"to": [], "omit": null`). Later runs add new
   items and mark removed ones `stale`.
@@ -29,7 +29,7 @@ Reviewers write the items of their reports by hand, in this form. The check read
 - A table row: a row of a Markdown table whose header has a `How known` column, with `<how>` in that column. A pipe
   inside a cell is written `\|`.
 - A list entry: a top-level bullet under a heading that names checks, clean or verified things, ruled-out leads or
-  other perspectives (`## Verified clean`, `## Leads checked and ruled out`, `## Outside my perspective`), then the
+  other categories (`## Verified clean`, `## Leads checked and ruled out`, `## Outside my category`), then the
   indented line `How known: <how>`.
 
 `<how>` is `run: <evidence files>` or `read: <why no run is possible>`. In a run, each evidence file is the bare name

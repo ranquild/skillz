@@ -1,6 +1,6 @@
-# Security perspective
+# Security category
 
-The first question of the security perspective about a security fix is whether the fix closes the class of defect, or
+The first question of the security category about a security fix is whether the fix closes the class of defect, or
 only the reported instance. Its first question about new code is whether the code gives a party a capability that no
 earlier path gave it.
 

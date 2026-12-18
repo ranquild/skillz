@@ -30,7 +30,7 @@ UNVERIFIABLE, not FIXED: the test broke.
    it: match its quoted diff stat or file list to a commit. Check with git that the reviewed commit is an ancestor of
    the new head (`git merge-base --is-ancestor`). After a rebase or a force-push it is not: then compare by content,
    and say so.
-2. **Pin the new head.** Create a new workspace, `scratch/review-<pr>-<new short-sha>/`, and in it a worktree at the
+2. **Pin the new head.** The new head is always the latest commit of the branch: fetch first. Create a new workspace, `scratch/review-<pr>-<new short-sha>/`, and in it a worktree at the
    new head. For side-by-side runs, also create a worktree at the reviewed commit: the first round removed its own
    when it finished. Tell your superior both commits, the commits between them
    (`git log --oneline <reviewed>..<new head>`), and the file count of `git diff --stat <reviewed>..<new head>`, and
@@ -53,7 +53,7 @@ UNVERIFIABLE, not FIXED: the test broke.
      disappeared passes a test that checks that the row has no secret).
    - If the earlier fixture models a state that the new code can no longer produce, write an adapted test. Report it
      apart from the unchanged one, marked supplementary, with the reason.
-6. **New findings.** Review the commits between the two heads with the earlier perspectives, smaller in scope.
+6. **New findings.** Review the commits between the two heads with the earlier categories, smaller in scope.
    Behavior that a fix introduced, or a defect that a fix exposed, is a new finding with a new number.
 7. **PR description.** Check each sentence of the current PR description against the code at the new head.
 8. **Comment resolution**, when findings of the review were posted as comments on the PR, or your superior gives
@@ -88,10 +88,9 @@ When the review covers several PRs, `references/several-prs.md` says how each PR
 
 - Grade every earlier finding except the settled and the disproven. Such a finding with no grade is a gap in the
   round.
-- An earlier finding's severity stays unless the new head changes a fact that it rests on. Ask your superior before
-  you change a severity.
-- The round asks about the severities of new findings only after the report is written (`references/severity.md`,
-  "Showing the severities to your superior").
+- An earlier finding's severity stays unless the new head changes a fact that it rests on.
+- Publish the round's `review.md` to the earlier slug (`SKILL.md` step 6), so that the link in the PR description
+  stays.
 - Do not run a test whose setup rewrites a tracked file in the worktree; find a check that only reads.
 - Tear down every runtime and database as `references/runtime.md` says, and remove this round's worktrees as
   `SKILL.md` step 6 says.

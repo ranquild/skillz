@@ -1,16 +1,18 @@
 ---
 name: galdre-code-review
-description: Interactive, multi-agent review of a PR, branch or commit in any codebase. Skims the change, settles the context that the review needs, agrees review perspectives with your superior (security, a prose pass, and DRY and code bloat are always included), runs one reviewer subagent per perspective with its own isolated runtime (a REPL or a test process), proves or disproves findings with failing tests, checks proven findings against the base commit, gives each finding a severity, and writes the review as one plain Markdown file. Has a follow-up round that grades each earlier finding at the author's new head. Use when your superior asks for a code review of a PR, branch, or commit and wants the full process, asks to re-check a review after new commits, or invokes this skill by name.
+description: Multi-agent review of a PR, branch or commit in any codebase, run end to end without stopping for approval. Pins the latest commit of the branch, settles the context that the review needs, runs one reviewer subagent for each of five fixed categories (bugs, regressions, security, bloat, prose) with its own isolated runtime (a REPL or a test process), proves or disproves findings with failing tests, checks proven findings against the base commit, gives each finding a severity, writes the review as one plain Markdown file, publishes it with the share CLI and links it from the PR description. Has a follow-up round that grades each earlier finding at the author's new head. Use when your superior asks for a code review of a PR, branch, or commit, asks to re-check a review after new commits, or invokes this skill by name.
 ---
 
 # Code review
 
-Stop at every **Checkpoint** and wait for your superior. Never treat your own proposal as your superior's decision.
+Run every step to the end without stopping to wait for your superior. Where a step needs a fact that nobody has
+given, make the reasonable assumption, say so in the report's finding or open question, and go on.
 
 All files of one review go in a workspace at the repository root, `scratch/review-<pr>-<short-sha>/`, never in `/tmp`;
 `reviews/`, `tests/`, `proposals/` and `worktrees/` below are relative to it. Keep the workspace outside
-git's tracking (for example, through the repository's ignore rules). The review commits nothing, pushes nothing, and
-posts nothing to GitHub, Slack or any other service. Its output is one Markdown file, `review.md`, in the workspace.
+git's tracking (for example, through the repository's ignore rules). The review commits nothing and pushes nothing. Its output is one
+Markdown file, `review.md`, in the workspace, which step 6 publishes with the `share` CLI and links from the PR
+description. It posts nothing else to GitHub, Slack or any other service.
 
 `<skill>` is this file's folder. Read each file of `<skill>/references/` when a step names it. The scripts and
 templates are in `<skill>/assets/`.
@@ -23,74 +25,64 @@ and every agent of the review. Load the `interpreting-instructions` and `clear-c
 - **Git:** `git worktree add` and `git worktree remove` for worktrees that this review creates under `worktrees/`, and
   `git fetch` of the PR's refs. No other state-changing git command. Test code stays unstaged in the review worktree;
   nothing is staged or committed unless your superior asks.
+- **Publishing:** `share` (the `mb-shares` skill) for `review.md`, with no question.
+- **The PR description:** when the review is of a PR, one line with the link to the published report, added or
+  updated with `gh pr edit`, with no question. Nothing else in the description changes.
 
 ## Step 0: pin the code under review
 
-First, ask your superior where the project records the context that a review needs (decision logs, tickets in the
-project's tracker, architecture decision records, design documents), and how to reach each of these sources of
-context. Pin the code while you wait for the answer:
+Always review the latest commit of the branch:
 
-1. Find the PR's head and base commits (`gh pr view <n> --json headRefOid,baseRefName,mergeCommit`).
+1. Fetch first (`git fetch origin <branch>`, or the PR's head ref). For a PR, the reviewed commit is its current head
+   (`gh pr view <n> --json headRefOid,baseRefName`); for a branch, the tip of the branch on the remote. Never review an
+   older commit, and never a local checkout that may lag behind.
 2. Verify with git every relationship between commits that you rely on (`git merge-base --is-ancestor`,
    `git rev-parse`). Never infer one.
 3. Show `git diff --stat <base>...<head> | tail -5` and the file count.
 4. Create a worktree at the reviewed commit, `worktrees/head`.
 
-Tell your superior the reviewed SHA (the one that the final report names), the base SHA, the diff base and the
-file count. Do not wait for a confirmation of these facts.
+Tell your superior the reviewed SHA, the base SHA, the diff base and the file count, and go on.
 
 When the review covers several PRs (a stack, or a set reviewed as one change), read `references/several-prs.md` now.
 
-Before step 1, wait for the answer about the sources of context.
-
-## Step 1: skim and propose perspectives
+## Step 1: skim and settle the context
 
 Read the PR description and skim the diff. For a large PR, read only the file list and the central files, and say
 which parts you did not read.
 
 **Context.** Before any reviewer starts, settle the facts that the review needs (`references/severity.md`,
-"Settle the context first"). Read what bears on the change in the sources of context that your superior named at
-step 0. Read the project's own instructions too (`CLAUDE.md`, `AGENTS.md`, contributing rules): a breach of a project
-rule is a finding like any other. Have one subagent on a cheaper model copy the project's rules, with
-`references/project-rules-brief.md`. It reads the project's instruction files and the list of changed files, and
-writes `reviews/PROJECT-RULES.md`: every rule, quoted word for word with its file and line, and for each rule, whether
-the change touches what the rule governs. At the checkpoint below, ask your superior for each fact that neither the
-sources of context nor the repository gives.
+"Settle the context first"). Look for them in the PR description, the linked issues and tickets, and the repository's
+design documents and decision records. Read the project's own instructions too (`CLAUDE.md`, `AGENTS.md`,
+contributing rules): a breach of a project rule is a finding like any other. Have one subagent on a cheaper model copy
+the project's rules, with `references/project-rules-brief.md`. It reads the project's instruction files and the list
+of changed files, and writes `reviews/PROJECT-RULES.md`: every rule, quoted word for word with its file and line, and
+for each rule, whether the change touches what the rule governs. A fact that you cannot find becomes an open question.
 
-**Perspectives.** Propose a list scaled to the PR (a small PR needs few), with one line on what each perspective
-examines. **Always include `security`, `prose pass`, and `DRY and code bloat`** (duplicated logic, code repeating an
-existing helper, code larger than the change needs). Further candidates:
-- **Failure modes and operations**, when the PR writes state in more than one step, calls other services, or runs on
-  more than one node.
-- **Blast radius**, when the PR changes a shared function, a shared shape, or a stored format.
-- **Test adequacy**, when the PR adds or changes tests: do its own tests fail with the change reverted?
-- **Move refactor**, when the PR moves code between files or modules.
-- **Against a target design**, when your superior brings someone else's statement of how the change should work. Save
-  it verbatim in the workspace (`<topic>-target.md`), and give it to the reviewers as input, not as settled fact.
-- **Architectural simplicity** ("Simple Made Easy": concepts intertwined that could be separate, concepts defined in
-  more than one place, stored state that could be derived). The reviewer writes the PR's model formally, with its
-  inputs and case counts.
-- **Deployment envelope** (upgrade, downgrade, rolling deploy), when the PR has a migration, or changes stored data or
-  a protocol.
+**Categories.** Every review has the same five categories, one reviewer each, whatever the size of the PR:
 
-A perspective's procedure goes into its reviewer's prompt at step 2: the path of `references/security-checklist.md` or
-`references/deployment-envelope.md`, or, for the prose pass, DRY and code bloat, failure modes, blast radius, test
-adequacy and move refactor, its section of `references/perspectives.md`, copied.
+- **Bugs**: does the change do what it says, on every path? Procedure: the sections "Failure modes and operations"
+  and "Test adequacy" of `references/perspectives.md`.
+- **Regressions**: does the change break behavior that worked at the base commit, for its callers, its stored data or
+  a running deployment? Procedure: the sections "Blast radius" and "Move refactor" of `references/perspectives.md`,
+  and `references/deployment-envelope.md` when the PR has a migration, or changes stored data or a protocol.
+- **Security**: `references/security-checklist.md`.
+- **Bloat**: duplicated logic, code repeating an existing helper, code larger than the change needs. Procedure: the
+  section "DRY and code bloat" of `references/perspectives.md`. Only findings of Medium severity or higher are
+  reported.
+- **Prose**: the section "Prose pass" of `references/perspectives.md`. Only findings of High severity are reported.
+
+A reviewer still reports every finding it sees, of any category and severity; step 6 decides what the report shows.
 
 **Specifications.** When the PR implements a protocol or a standard (OAuth, MCP, an RFC), fetch the specification
 yourself before step 2, and give the reviewers a list of the normative rules (MUST, SHOULD) that the change touches.
 
-**Checkpoint:** give your superior the context found, your questions about the context not found, the list of
-perspectives, and how many processes step 2 will start ("Resources" below). Your superior edits the list. Start no
-reviewer until your superior approves it.
-
-## Step 2: one reviewer per perspective
+## Step 2: one reviewer per category
 
 Put what every reviewer needs in one file, `reviews/COMMON-CONTEXT.md`: the checked commit facts; step 1's context;
 the path of the rules file, `reviews/PROJECT-RULES.md`; the other paths; any target design; the specification rules;
 the leads from your skim; how to run code; and the report format. Write `references/reviewer-brief.md` once to
-`reviews/REVIEWER-BRIEF.md`, with its bracketed parts filled in, and spawn one reviewer per perspective, in parallel.
-Each prompt is short: the path of the brief, the perspective and what it examines in this PR, its procedure (or the
+`reviews/REVIEWER-BRIEF.md`, with its bracketed parts filled in, and spawn one reviewer per category, in parallel.
+Each prompt is short: the path of the brief, the category and what it examines in this PR, its procedure (or the
 path of the file that holds it), your questions, its resources (`references/runtime.md`, "Assignment"), and its
 report's file name. `references/reviewer-brief.md` lists them.
 
@@ -98,11 +90,11 @@ The project's rules are one reviewer's whole task. Start that reviewer on a chea
 rule that the change touches (kept, broken, or does not apply), each with its How known, and it reports a broken rule
 as a finding. Before a broken rule enters the final report, check it yourself against the rule's words and the code.
 The other reviewers do not read the rules file; a reviewer that sees a breach reports it. A project rule is quoted,
-never restated or shortened. This rules reviewer is not one of the perspectives of step 1. Its prompt is a reviewer's
+never restated or shortened. This rules reviewer is not one of the categories of step 1. Its prompt is a reviewer's
 prompt, with the section "Project rules" of `references/perspectives.md` as its procedure. A project with no rules of
 its own has no rules reviewer.
 
-**Inventory before class closure.** When the procedures of two or more perspectives enumerate the same class of code
+**Inventory before class closure.** When the procedures of two or more categories enumerate the same class of code
 (every write of a field, every caller of a primitive, every call of a check), have one subagent on a cheaper model
 build that list once, with `references/inventory-brief.md`, and give the path of the inventory file to each of those
 reviewers. The brief also says what to tell them.
@@ -113,14 +105,14 @@ judge, and send back each item that breaks the run-the-code rule: a `read:` whos
 impossible, and a finding or a table row that says something holds and names no input that would have shown it false.
 
 Tell your superior the reviewer's counts and its most serious findings. Send a finding outside its reviewer's
-perspective to the reviewer that owns that perspective, if still running.
+category to the reviewer that owns that category, if still running.
 
 ## Step 2b: lead audit
 
 After the reviewers finish, give the resource notice (this step starts one more process), and run one auditor with
 `references/lead-audit-brief.md`, in its own runtime. The auditor reruns the items that the reviewers marked checked,
-clean or ruled out, with inputs chosen to break them. The audit is standard for the security perspective; for the
-other perspectives, run it when your superior asks. The auditor's report, `reviews/<NN>-lead-audit.md`, is a reviewer
+clean or ruled out, with inputs chosen to break them. The audit is standard for the security category; for the
+other categories, run it when your superior asks. The auditor's report, `reviews/<NN>-lead-audit.md`, is a reviewer
 report like the others: it joins the coverage ledger, and each claim that fails is a finding.
 
 ## Step 3: prove or disprove with tests
@@ -130,11 +122,8 @@ two agents edit one file. Give each finding a basis, the source of its "correct 
 - **PR**: what the PR itself says it does. Before you write "PR", check the claim against the PR's description,
   docstrings and own tests. A PR that does a thing on purpose (a docstring says so, a test pins it) is settled, not a
   bug, unless the review argues that the choice is wrong (`references/severity.md`).
-- **target**: an external design input, such as step 1's target design. The test is still written; the report presents
+- **target**: an external design input that your superior gave. The test is still written; the report presents
   the finding as an open question for the owner of that design.
-
-**Checkpoint:** show your superior the grouping, the file ownership, each finding's basis, and how many processes the
-test writers will start.
 
 Write `references/test-writer-brief.md` once to `tests/TEST-WRITER-BRIEF.md`, with the paths filled in, and spawn one
 test writer per group; each prompt names the test file, the resources and the findings.
@@ -154,7 +143,7 @@ patch").
 
 ## Step 3b (optional): an alternate design
 
-When several findings come from one design choice, and your superior wants the alternative worked out, follow
+When your superior asks for the alternative to a design choice that several findings come from, follow
 `references/alternate-design.md`.
 
 ## Step 4: check proven findings against the base commit
@@ -171,7 +160,8 @@ base commit") says needs the check.
 Give every finding its severity, evidence and change by `references/severity.md`. The reviewers proposed severities;
 the final ones are yours. Separate the open questions, the settled behaviors and the disproven findings.
 
-Ask your superior nothing about severities in this step: you ask at step 6's checkpoint, when the report is written.
+Then file each finding under its category (`references/report-format.md`). A Bloat finding below Medium and a Prose
+finding below High stay out of the report: give its ledger item `omit` with that reason.
 
 ## Step 6: the report
 
@@ -198,9 +188,18 @@ Ask your superior nothing about severities in this step: you ask at step 6's che
    rest of the workspace. A later change, such as one after a severity changes, needs no worktree unless it reruns code:
    then first recreate the head worktree at the reviewed commit and apply the test patch to it.
 
-**Checkpoint:** give your superior the path of `review.md`, and say what it contains, including any security findings.
-In the same message, ask about the severities (`references/severity.md`, "Showing the severities to your superior").
-When your superior answers, change the report.
+3. Publish `review.md` with the `share` CLI (load the `mb-shares` skill first), and link it from the PR, without
+   asking:
+   - The first publish of a review: `share --json review.md review-<pr>` (for a branch or a commit,
+     `review-<branch or short sha>`). Save the `slug` and `url` that it prints to `share.json` in the workspace.
+   - Every later publish of the same review, a follow-up round included: `share -e review.md <slug>`, with the slug
+     of the first publish (from the earlier workspace's `share.json`), so that the link stays.
+   - For a PR, add one line to the end of its description, `Code review: <url>`, with
+     `gh pr view <n> --json body` and `gh pr edit <n> --body-file <file>`. When the description already has that line,
+     leave it. Change nothing else in the description.
+4. Tell your superior the link, and in two or three lines what the report contains, the security findings first, and
+   the open questions with who can answer each. A superior who disagrees with a severity says so; change the report
+   and publish it again to the same slug.
 
 ## Follow-up round
 

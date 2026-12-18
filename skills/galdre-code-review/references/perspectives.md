@@ -1,6 +1,6 @@
-# Perspective procedures
+# Category procedures
 
-The coordinator copies a perspective's procedure into its reviewer's prompt (`SKILL.md` step 2). Each procedure ends
+The coordinator copies a category's procedure into its reviewer's prompt (`SKILL.md` step 2). Each procedure ends
 in a table or a list that the reviewer's report must contain.
 
 ## Failure modes and operations

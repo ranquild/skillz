@@ -7,8 +7,10 @@ reads its section numbers and its `report NN` citations.
 
 - One `#` title: `# Code review: <PR title or branch> at <reviewed short sha>`. The report has no introduction:
   the findings follow the title.
-- **`## 1. High`**, **`## 2. Medium`**, **`## 3. Low`**: the findings, by severity (`references/severity.md`), each a
-  `### N.M` subsection. Within a section, put findings that share a cause together. Leave out a severity section that
+- **`## 1. Bugs`**, **`## 2. Regressions`**, **`## 3. Security`**, **`## 4. Bloat`**, **`## 5. Prose`**: the findings,
+  by category (`SKILL.md` step 1), each a `### N.M` subsection, the most severe first. A breach of a project rule
+  goes under the category of what it breaks. Bloat shows only findings of Medium severity or higher, and Prose only
+  findings of High severity; the ledger records each finding left out, with that reason. Leave out a category that
   has no finding, and number the rest on.
 - **Further sections**, in this order, where the review has them, numbered on from the last:
   - `Open questions`: each a `### N.M` entry (`references/severity.md`).

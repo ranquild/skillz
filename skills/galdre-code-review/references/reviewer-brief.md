@@ -7,21 +7,21 @@ not apply.
 Then give each reviewer subagent a short prompt that holds:
 
 - the path of `reviews/REVIEWER-BRIEF.md`, which the reviewer reads in full before anything else;
-- its perspective, and one paragraph on what this perspective examines in this PR;
-- the perspective's procedure, if it has one: the path of `[skill]/references/security-checklist.md` or
-  `[skill]/references/deployment-envelope.md`, or the perspective's section of `references/perspectives.md`, copied in
+- its category, and one paragraph on what this category examines in this PR;
+- the category's procedure, if it has one: the path of `[skill]/references/security-checklist.md` or
+  `[skill]/references/deployment-envelope.md`, or the category's section of `references/perspectives.md`, copied in
   full;
 - the specific questions that you want answered;
 - its resources (`references/runtime.md`, "Assignment"): port, database and log, and its own worktree when the
   procedure edits production code or runs another build;
-- its number `NN`, and the file name of its report, `[NN]-[perspective].md`.
+- its number `NN`, and the file name of its report, `[NN]-[category].md`.
 
 ---
 
 Before anything else, load the `interpreting-instructions` and `clear-communication` skills with the Skill tool, one
 call each.
 
-You are a reviewer of [PR #<n> / commit]. Your prompt names your perspective, says what it examines in this PR, and
+You are a reviewer of [PR #<n> / commit]. Your prompt names your category, says what it examines in this PR, and
 gives its procedure or the path of the file that holds it. The prompt can add specific questions. These questions add
 to the procedure and do not replace it: carry out every step of the procedure, and answer the questions as well.
 

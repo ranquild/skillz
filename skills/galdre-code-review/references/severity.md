@@ -16,8 +16,8 @@ Gather these facts before the reviewers start (`SKILL.md` step 1), and give them
 - **For code about isolation, permissions or data safety, the threat model:** who the adversary is (a careless caller
   or agent, or one that someone steers on purpose), and whether reads count as well as writes and deletes.
 
-Look for each fact first in the repository and in the change's description. Ask your superior for what you cannot
-find. A fact that nobody can give yet is an open question (below).
+Look for each fact in the repository, in the change's description and in its linked issues. A fact that you
+cannot find is an open question (below).
 
 ## Severity
 
@@ -109,16 +109,3 @@ behavior was the choice), or a finding.
 Before you rate a prose finding, read the cited text and the code that it describes, and decide whether you agree. A
 prose finding that you do not agree with stays in the report, as Low: state that a reviewer raised it and why you
 disagree.
-
-## Showing the severities to your superior
-
-Do not ask your superior about severities before the report exists. Write `review.md`, and then ask, in one message:
-
-1. the context that the review assumed, in two or three sentences;
-2. the severities that you doubt, each with the full context needed to decide and the fact that would settle it. When
-   a case turns on a standard or on client behavior that your superior may not know, give the rule, its link, and
-   what each kind of client does;
-3. the open questions, each with who can answer.
-
-Never ask finding by finding. Your superior's severities are final: record them in the report, and do not change them
-without asking. A doubted severity that your superior cannot settle becomes an open question for the PR's author.
