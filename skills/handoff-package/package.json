@@ -1,9 +1,0 @@
-{
-  "name": "handoff-package-build",
-  "private": true,
-  "description": "Dependencies of build.mjs. Install once: npm ci --prefix <this folder>",
-  "type": "module",
-  "dependencies": {
-    "marked": "12.0.2"
-  }
-}

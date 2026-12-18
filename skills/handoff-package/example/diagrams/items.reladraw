@@ -1,5 +1,0 @@
-node api "POST /api/export"
-node one "Item 1: row limit"     above-left of api
-node two "Item 2: format check"  above-right of api  level with one
-edge one -> api
-edge two -> api
