@@ -89,8 +89,7 @@ When the review covers several PRs, `references/several-prs.md` says how each PR
 - Grade every earlier finding except the settled and the disproven. Such a finding with no grade is a gap in the
   round.
 - An earlier finding's severity stays unless the new head changes a fact that it rests on.
-- Publish the round's `review.md` to the earlier slug (`SKILL.md` step 6), so that the link in the PR description
-  stays.
+- Publish the round's `review.md` to the earlier slug (`SKILL.md` step 6), so that the link stays.
 - Do not run a test whose setup rewrites a tracked file in the worktree; find a check that only reads.
 - Tear down every runtime and database as `references/runtime.md` says, and remove this round's worktrees as
   `SKILL.md` step 6 says.

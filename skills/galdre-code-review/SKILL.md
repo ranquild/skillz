@@ -1,6 +1,6 @@
 ---
 name: galdre-code-review
-description: Multi-agent review of a PR, branch or commit in any codebase, run end to end without stopping for approval. Pins the latest commit of the branch, settles the context that the review needs, runs one reviewer subagent for each of five fixed categories (bugs, regressions, security, bloat, prose) with its own isolated runtime (a REPL or a test process), proves or disproves findings with failing tests, checks proven findings against the base commit, gives each finding a severity, writes the review as one plain Markdown file, publishes it with the share CLI and links it from the PR description. Has a follow-up round that grades each earlier finding at the author's new head. Use when your superior asks for a code review of a PR, branch, or commit, asks to re-check a review after new commits, or invokes this skill by name.
+description: Multi-agent review of a PR, branch or commit in any codebase, run end to end without stopping for approval. Pins the latest commit of the branch, settles the context that the review needs, runs one reviewer subagent for each of five fixed categories (bugs, regressions, security, bloat, prose) with its own isolated runtime (a REPL or a test process), proves or disproves findings with failing tests, checks proven findings against the base commit, gives each finding a severity, writes the review as one plain Markdown file, publishes it with the share CLI, and links it from the PR description when the PR is your superior's own. Has a follow-up round that grades each earlier finding at the author's new head. Use when your superior asks for a code review of a PR, branch, or commit, asks to re-check a review after new commits, or invokes this skill by name.
 ---
 
 # Code review
@@ -11,8 +11,8 @@ given, make the reasonable assumption, say so in the report's finding or open qu
 All files of one review go in a workspace at the repository root, `scratch/review-<pr>-<short-sha>/`, never in `/tmp`;
 `reviews/`, `tests/`, `proposals/` and `worktrees/` below are relative to it. Keep the workspace outside
 git's tracking (for example, through the repository's ignore rules). The review commits nothing and pushes nothing. Its output is one
-Markdown file, `review.md`, in the workspace, which step 6 publishes with the `share` CLI and links from the PR
-description. It posts nothing else to GitHub, Slack or any other service.
+Markdown file, `review.md`, in the workspace, which step 6 publishes with the `share` CLI and, for your superior's own
+PR, links from the PR description. It posts nothing else to GitHub, Slack or any other service.
 
 `<skill>` is this file's folder. Read each file of `<skill>/references/` when a step names it. The scripts and
 templates are in `<skill>/assets/`.
@@ -26,7 +26,7 @@ and every agent of the review. Load the `interpreting-instructions` and `clear-c
   `git fetch` of the PR's refs. No other state-changing git command. Test code stays unstaged in the review worktree;
   nothing is staged or committed unless your superior asks.
 - **Publishing:** `share` (the `mb-shares` skill) for `review.md`, with no question.
-- **The PR description:** when the review is of a PR, one line with the link to the published report, added or
+- **The PR description:** when the review is of a PR that your superior authored, one line with the link to the published report, added or
   updated with `gh pr edit`, with no question. Nothing else in the description changes.
 
 ## Step 0: pin the code under review
@@ -188,15 +188,17 @@ finding below High stay out of the report: give its ledger item `omit` with that
    rest of the workspace. A later change, such as one after a severity changes, needs no worktree unless it reruns code:
    then first recreate the head worktree at the reviewed commit and apply the test patch to it.
 
-3. Publish `review.md` with the `share` CLI (load the `mb-shares` skill first), and link it from the PR, without
-   asking:
+3. Publish `review.md` with the `share` CLI (load the `mb-shares` skill first), and, for your superior's own PR, link it
+   from the PR, without asking:
    - The first publish of a review: `share --json review.md review-<pr>` (for a branch or a commit,
      `review-<branch or short sha>`). Save the `slug` and `url` that it prints to `share.json` in the workspace.
    - Every later publish of the same review, a follow-up round included: `share -e review.md <slug>`, with the slug
      of the first publish (from the earlier workspace's `share.json`), so that the link stays.
-   - For a PR, add one line to the end of its description, `Code review: <url>`, with
+   - For a PR that your superior authored (its `author.login` in `gh pr view <n> --json author` equals the login of
+     `gh api user --jq .login`), add one line to the end of its description, `Code review: <url>`, with
      `gh pr view <n> --json body` and `gh pr edit <n> --body-file <file>`. When the description already has that line,
      leave it. Change nothing else in the description.
+   - For any other PR, and for a branch or a commit, change nothing on GitHub: give the link only in your message.
 4. Tell your superior the link, and in two or three lines what the report contains, the security findings first, and
    the open questions with who can answer each. A superior who disagrees with a severity says so; change the report
    and publish it again to the same slug.

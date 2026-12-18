@@ -18,8 +18,8 @@ in its name keeps it apart from Claude Code's built-in `/code-review` command.
 
 A follow-up round grades each earlier finding at the author's new head.
 
-The review commits nothing and pushes nothing. It publishes `review.md` with the `share` CLI and adds the link
-to the PR description.
+The review commits nothing and pushes nothing. It publishes `review.md` with the `share` CLI. On your own PR it adds the
+link to the PR description; otherwise it only gives you the link.
 
 ## What it needs
 
