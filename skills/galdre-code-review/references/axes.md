@@ -10,7 +10,7 @@ For each of the first three axes, write one sentence of fact first, then the lev
 | **Consequence** | the worst outcome | for code: Severe, Wrong, Fragile, Friction; for prose: False, Unclear, Untidy |
 | **Reached** | the condition under which the outcome happens | Always, Common, Rare, Unsupported, Unknown |
 | **Fix** | the smallest correction | Line, Local, Design |
-| **Evidence** | (no sentence) how the review knows | the evidence values of `references/page-format.md` |
+| **Evidence** | (no sentence) how the review knows | the evidence values of `references/report-format.md` |
 | **Change** | (no sentence) how the reviewed commit compares with the base commit | NEW, WORSE, SAME, BETTER |
 
 Rate each axis by itself. A fact of one axis never moves the level of another: a race's small window is a fact about

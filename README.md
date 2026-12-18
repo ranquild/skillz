@@ -7,11 +7,8 @@ calls for it. Each folder under `skills/` is one skill.
 
 **`galdre-code-review`** reviews a pull request, a branch or a commit with several agents. Each reviewer takes one
 perspective, such as security or blast radius, and runs the code in a runtime of its own. A finding is proven or
-disproven by a test where a test can be written. Each finding is rated on five axes of fact, and the review page
-computes a suggested priority from them. The result is one tabbed page.
-
-**`galdre-self-review`** is the same review for your own branch, before you share it. It does not stop to wait for
-answers, and it sets the ratings itself.
+disproven by a test where a test can be written. Each finding is rated on five axes of fact, and a script
+computes a suggested priority from them. The result is one plain Markdown file.
 
 **`clear-communication`** guides an agent in writing prose that a reader cannot misread, and in repairing prose that
 can be misread. It names the kinds of ambiguity, gives principles, and works through faulty sentences and passages.
@@ -34,9 +31,6 @@ stop at the audit, or go on to enforce the property.
 **`machine-resources`** keeps the machine and the agents' session alive when agents start memory-heavy processes, or
 many processes. It caps each process and limits how many run at once. It supports Linux with systemd, and macOS.
 
-**`diagrams`** says how to draw a box-and-line diagram: in reladraw first, with mermaid as the fallback. It covers
-rendering on the command line and in a page.
-
 **`clojure-nrepl`** is for work at a Clojure REPL. The agent starts, uses and tears down an nREPL of its own, runs
 tests there, and learns how a warm REPL misleads.
 
@@ -56,16 +50,12 @@ mechanically and committed alone. Its tools work on Clojure and TypeScript.
 **`design-doc`** says how to write a design, a review or a report that someone else reads and acts on: the design
 first, then the choices with one recommendation each, then the reasons and the evidence.
 
-**`handoff-package`** hands planned work to another engineer, or to that engineer's agent, as one tabbed page and
-one Markdown file.
-
 ## Install
 
-The skills load one another by name, and two of them run a script from the `diagrams` folder beside their own. So
-install the whole set, with every folder beside the others:
+The skills load one another by name. So install the whole set, with every folder beside the others:
 
 ```bash
-git clone https://github.com/galdre/skillz.git
+git clone https://github.com/ranquild/skillz.git
 cd skillz
 mkdir -p ~/.claude/skills
 for d in skills/*; do ln -s "$PWD/$d" ~/.claude/skills/; done
@@ -77,18 +67,17 @@ does not.
 ## What the skills need
 
 - Claude Code, for every skill.
-- Python 3, for the two review skills, `diagrams`, `machine-resources`, `handoff-package` and `legacy-refactoring`.
-- Node and `npx`, for `diagrams`, for the page of `handoff-package` (run `npm ci` in its folder first), and for the
-  TypeScript tools of `abstraction-discovery` and `legacy-refactoring`.
-- `git`, for the review skills and `legacy-refactoring`, and `gh` for a review of a pull request on GitHub.
+- Python 3, for `galdre-code-review`, `machine-resources` and `legacy-refactoring`.
+- Node and `npx`, for the TypeScript tools of `abstraction-discovery` and `legacy-refactoring`.
+- `git`, for `galdre-code-review` and `legacy-refactoring`, and `gh` for a review of a pull request on GitHub.
 - For Clojure work: the Clojure CLI, and for `legacy-refactoring` also clojure-lsp, clj-kondo and clj-surgeon.
 
 Each skill's own files say what it needs in more detail.
 
 ## Start a review
 
-Ask Claude Code for a code review of a pull request, or type `/galdre-code-review`. For your own branch, ask for a
-self-review, or type `/galdre-self-review`. `skills/galdre-code-review/README.md` describes the review.
+Ask Claude Code for a code review of a pull request, or type `/galdre-code-review`.
+`skills/galdre-code-review/README.md` describes the review.
 
 ## Problems
 

@@ -1,6 +1,6 @@
 # Rating findings
 
-A finding carries no verdict from the reviewer. It carries five facts, called axes, and the page build computes a
+A finding carries no verdict from the reviewer. It carries five facts, called axes, and `assets/ratings.py` computes a
 suggested priority from three of them.
 
 ## Settle the context first
@@ -10,8 +10,8 @@ Gather these facts before the reviewers start (`SKILL.md` step 1), and give them
 
 - **What the change is for:** a new feature, a fix of a known problem, a refactor or a move. A change that ships a new
   feature is expected to ship it without defects; one that narrows an old problem is not expected to remove the whole
-  problem. Record it as `purpose` in `review.json` (`feature`, `fix` or `refactor`), and state it in Section 1.3 of
-  the report.
+  problem. State it in Section 1.3 of the report (`feature`, `fix` or `refactor`), and pass it to
+  `assets/ratings.py` as `--purpose`.
 - **How the product is deployed:** one process or several nodes, whether an instance is upgraded in place or replaced,
   the supported versions and engines, who the users are.
 - **For code about isolation, permissions or data safety, the threat model:** who the adversary is (a careless caller
@@ -19,10 +19,10 @@ Gather these facts before the reviewers start (`SKILL.md` step 1), and give them
 
 Look for each fact first in the repository and in the change's description. Ask your superior for what you cannot
 find. Record a fact that nobody can give yet as an Open Question in its own finding (below). A finding whose Reached
-turns on that fact has Reached Unknown, and so is an Open Question about that finding (the build refuses Reached
+turns on that fact has Reached Unknown, and so is an Open Question about that finding (`ratings.py` refuses Reached
 Unknown on a finding that is not an Open Question), until the answer arrives; then re-rate it. A finding gets Reached
 Unknown on this ground only when its Reached sentence names the Open Question of that fact by its section number.
-Write the context into Section 1.3 of the report and into the Methodology document.
+Write the context into Section 1.3 of the report.
 
 ## The five axes
 
@@ -30,7 +30,7 @@ Write the context into Section 1.3 of the report and into the Methodology docume
 
 ### Evidence and Change
 
-Evidence is how the review knows: one of the evidence values of `references/page-format.md`.
+Evidence is how the review knows: one of the evidence values of `references/report-format.md`.
 
 Every ordinary finding (one that is not Settled, Disproven, an Open Question or a Merge Order finding) gets a Change,
 except one that the base-commit check could not class (UNDETERMINED): that finding carries no `**Change:**` bullet,
@@ -67,18 +67,18 @@ A problem that existed before the change is reported like any other, and a Sever
 
 ## The suggested priority
 
-`assets/build.py` computes each finding's suggested priority from its Consequence, Reached and Change, by the rules in
+`assets/ratings.py` computes each finding's suggested priority from its Consequence, Reached and Change, by the rules in
 `assets/priority.json`. Fix says how large the correction is, and Evidence says whether the claim is proven: the
 finding shows both, and neither changes the priority. The levels are High, Medium, Low and Minimal, in that order. A
 level is a rank: it says which findings to look at first, and it gives no verdict on the change.
 
-- No agent sets a priority: the build computes it. An agent may report the priorities that the build computed. To
+- No agent sets a priority: `ratings.py` computes it. An agent may report the priorities that it computed. To
   change a priority, correct the axis that is wrong.
 - Your superior may set a priority against the rules. Record it in the finding as
   `**Priority:** <level>. <who set it, and the reason>.`, and never write that bullet on your own judgment.
 - Your superior may change the rules for one review (for example, "a problem that this change did not introduce ranks
-  no higher than Low"). Put the changed rules in the workspace, name them in `review.json`, and state the change in
-  Section 1.3.
+  no higher than Low"). Put the changed rules in the workspace, pass them to `ratings.py` as `--rules`, and state the change
+  in Section 1.3.
 
 ## Findings without a priority
 
@@ -89,7 +89,7 @@ finding names who answers (the author, the product owner, a security reviewer), 
 answer with its cost and any specification rule that bears on it. An Open Question about one finding carries its other
 axes, rated as if the answer were the worse one, except that its Reached is Unknown when the answer decides whether
 the state occurs. An Open Question about a fact of the context (the threat model, for example) carries no Consequence,
-Reached or Fix. The build requires only `**Evidence:**` of an Open Question, and validates Consequence, Reached and
+Reached or Fix. `ratings.py` requires only `**Evidence:**` of an Open Question, and validates Consequence, Reached and
 Fix when they are given. Put Open Questions in one section.
 
 Do not use Open Question for a choice already made. When the change does a thing on purpose (a docstring states it, a
@@ -114,7 +114,7 @@ you disagree.
 
 ## Showing the ratings to your superior
 
-Do not ask your superior about ratings before the page exists. Build and publish the page, and then ask, in one
+Do not ask your superior about ratings before the report exists. Write `review.md`, and then ask, in one
 message:
 
 1. the context that the review assumed, in two or three sentences;

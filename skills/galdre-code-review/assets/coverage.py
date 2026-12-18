@@ -24,23 +24,21 @@ A finding carries it as a `**How known:**` line in its body, a table as a `How k
 reason.
 
 Usage:
-  coverage.py init  <workspace>/review.json   add new items to the ledger, list stale ones
-  coverage.py check <workspace>/review.json   exit 1 and list every problem
-  coverage.py todo  <workspace>/review.json   list the items that have no disposition yet
+  coverage.py init  <workspace>               add new items to the ledger, list stale ones
+  coverage.py check <workspace>               exit 1 and list every problem
+  coverage.py todo  <workspace>               list the items that have no disposition yet
   coverage.py form  <report> [--evidence DIR] check the form of one reviewer report alone; exit 1 and say, for each
                                               fault, its line, what is wrong and how to write it
 
-`form` needs no config, final report or ledger. Its evidence folder is `evidence/<NN>/` beside the report, unless
+In the workspace, the source reports are `reviews/[0-9]*.md`, the evidence folder of report NN is
+`reviews/evidence/NN/`, the final report is `review.md`, and the ledger is `coverage.json`.
+
+`form` needs no final report or ledger. Its evidence folder is `evidence/<NN>/` beside the report, unless
 `--evidence` names another. Besides the How known, it checks that an entry or a row under a heading of things clean,
 verified, correct or ruled out, known by a run, names the input that would have shown it false
 (`; input that would have shown it false: <input>`). It cannot tell whether a finding or another row says that
 something holds, so it asks no input of them.
 
-The config key `coverage` holds `{"reports": ["reviews/*.md"], "ledger": "coverage.json"}` (globs relative to the
-config), and optionally `"evidence": "reviews/evidence/{report}"` (the evidence folder of report `{report}`) and
-`"how_known": {"skip": "<reason>"}` for reports written before the How known rule. build.py runs `check` and fails on
-any problem. `{"skip": "<reason>"}` turns the whole check off for a page that has no source reports; the reason is
-printed on every build.
 """
 import hashlib
 import json
@@ -297,15 +295,15 @@ def sources(base, cov):
     return paths
 
 
-def load(config_path):
-    cfg_path = Path(config_path).resolve()
-    base = cfg_path.parent
-    cfg = json.loads(cfg_path.read_text())
-    cov = cfg.get("coverage")
-    if cov is None:
-        raise SystemExit('coverage: the config has no "coverage" key; add {"reports": [...], "ledger": '
-                         '"coverage.json"}, or {"skip": "<reason>"} for a page with no source reports')
-    return base, cfg, cov
+REPORT = "review.md"
+DEFAULTS = {"reports": ["reviews/[0-9]*.md"], "ledger": "coverage.json", "evidence": "reviews/evidence/{report}"}
+
+
+def load(workspace):
+    base = Path(workspace).resolve()
+    if not base.is_dir():
+        raise SystemExit(f"coverage: {workspace} is not a folder; give the review workspace")
+    return base, {"report": REPORT}, dict(DEFAULTS)
 
 
 def ledger_path(base, cov):
@@ -316,11 +314,8 @@ def read_ledger(path):
     return json.loads(path.read_text()) if path.exists() else {"items": []}
 
 
-def init(config_path):
-    base, cfg, cov = load(config_path)
-    if "skip" in cov:
-        print(f"coverage: skipped ({cov['skip']})")
-        return 0
+def init(workspace):
+    base, cfg, cov = load(workspace)
     path = ledger_path(base, cov)
     ledger = read_ledger(path)
     by_id = {e["id"]: e for e in ledger["items"]}
@@ -364,23 +359,19 @@ def sections(report_text):
     return out
 
 
-def problems(config_path):
-    base, cfg, cov = load(config_path)
-    if "skip" in cov:
-        return [], f"skipped ({cov['skip']})"
+def problems(workspace):
+    base, cfg, cov = load(workspace)
     ledger = read_ledger(ledger_path(base, cov))
     by_id = {e["id"]: e for e in ledger["items"]}
     current = [it for p in sources(base, cov) for it in extract(p)]
     secs = sections((base / cfg["report"]).read_text())
     found = []
-    how_skip = (cov.get("how_known") or {}).get("skip") if isinstance(cov.get("how_known"), dict) else None
     for it in current:
         e = by_id.get(it["id"])
         label = f"report {it['report']}, {it['where']}: {it['text'][:90]}"
-        if not how_skip:
-            p = how_problem(base, cov, it)
-            if p:
-                found.append(f"{p}: {label}")
+        p = how_problem(base, cov, it)
+        if p:
+            found.append(f"{p}: {label}")
         if e is None:
             found.append(f"not in the ledger (run init): {label}")
             continue
@@ -406,42 +397,8 @@ def problems(config_path):
     return found, f"{len(current)} items"
 
 
-def cell(text):
-    return text.replace("|", "\\|")
-
-
-def documents(config_path):
-    """The Coverage tab's documents: the items left out, with their reasons, and the items placed, with their
-    sections. Empty when the check is skipped."""
-    base, cfg, cov = load(config_path)
-    if "skip" in cov:
-        return []
-    items = [e for e in read_ledger(ledger_path(base, cov))["items"] if not e.get("stale")]
-    omitted = [e for e in items if (e.get("omit") or "").strip()]
-    placed = [e for e in items if e.get("to")]
-
-    def table(rows, last_header, last):
-        out = [f"| Report | Item | Text | {last_header} |", "|---|---|---|---|"]
-        for e in sorted(rows, key=lambda e: e["report"]):
-            out.append(f"| {e['report']} | {cell(e['where'])} | {cell(e['text'])} | {cell(last(e))} |")
-        return "\n".join(out)
-
-    left_md = ("# Items left out of the report\n\n"
-               f"{len(omitted)} of {len(items)} items of the reviewer reports are not in the final report. Each has the "
-               "reason it was left out.\n\n" + table(omitted, "Reason", lambda e: e["omit"]))
-    placed_md = ("# Items placed in the report\n\n"
-                 f"{len(placed)} of {len(items)} items of the reviewer reports are carried by the sections named.\n\n"
-                 + table(placed, "Sections", lambda e: ", ".join(f"Section {s}" for s in e["to"])))
-    return [
-        {"id": "left-out", "nav": "Left out", "md": left_md,
-         "summary": f"{len(omitted)} items of the reviewer reports are not in the final report. Each has a reason."},
-        {"id": "placed", "nav": "Placed", "md": placed_md,
-         "summary": f"{len(placed)} items of the reviewer reports, with the report sections that carry them."},
-    ]
-
-
-def check(config_path):
-    found, note = problems(config_path)
+def check(workspace):
+    found, note = problems(workspace)
     if found:
         print(f"coverage: {len(found)} problems ({note})")
         for f in found:
@@ -549,8 +506,8 @@ def form_check(report_path, evidence=None):
     return 1
 
 
-def todo(config_path):
-    found, _ = problems(config_path)
+def todo(workspace):
+    found, _ = problems(workspace)
     for f in found:
         print(f)
     return 0
@@ -565,5 +522,5 @@ if __name__ == "__main__":
             sys.exit(form_check(args[0], args[2]))
         raise SystemExit("usage: coverage.py form <report> [--evidence DIR]")
     if len(sys.argv) != 3 or sys.argv[1] not in ("init", "check", "todo"):
-        raise SystemExit("usage: coverage.py init|check|todo <workspace>/review.json, or coverage.py form <report>")
+        raise SystemExit("usage: coverage.py init|check|todo <workspace>, or coverage.py form <report>")
     sys.exit({"init": init, "check": check, "todo": todo}[sys.argv[1]](sys.argv[2]))

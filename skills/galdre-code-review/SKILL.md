@@ -1,6 +1,6 @@
 ---
 name: galdre-code-review
-description: Interactive, multi-agent review of a PR, branch or commit in any codebase. Skims the change, settles the context that the ratings need, agrees review perspectives with your superior (security, a prose pass, and DRY and code bloat are always included), runs one reviewer subagent per perspective with its own isolated runtime (a REPL or a test process), proves or disproves findings with failing tests, checks proven findings against the base commit, rates each finding on five axes of fact (consequence, how it is reached, fix, evidence, change against the base commit) from three of which the page computes a suggested priority, and builds a tabbed review page for humans (a Methodology tab first, then the report) plus a copy-as-Markdown export for agents. Has a follow-up round that grades each earlier finding at the author's new head. Use when your superior asks for a code review of a PR, branch, or commit and wants the full process, asks to re-check a review after new commits, or invokes this skill by name.
+description: Interactive, multi-agent review of a PR, branch or commit in any codebase. Skims the change, settles the context that the ratings need, agrees review perspectives with your superior (security, a prose pass, and DRY and code bloat are always included), runs one reviewer subagent per perspective with its own isolated runtime (a REPL or a test process), proves or disproves findings with failing tests, checks proven findings against the base commit, rates each finding on five axes of fact (consequence, how it is reached, fix, evidence, change against the base commit) from three of which a script computes a suggested priority, and writes the review as one plain Markdown file. Has a follow-up round that grades each earlier finding at the author's new head. Use when your superior asks for a code review of a PR, branch, or commit and wants the full process, asks to re-check a review after new commits, or invokes this skill by name.
 ---
 
 # Code review
@@ -8,9 +8,9 @@ description: Interactive, multi-agent review of a PR, branch or commit in any co
 Stop at every **Checkpoint** and wait for your superior. Never treat your own proposal as your superior's decision.
 
 All files of one review go in a workspace at the repository root, `scratch/review-<pr>-<short-sha>/`, never in `/tmp`;
-`reviews/`, `tests/`, `proposals/`, `page/` and `worktrees/` below are relative to it. Keep the workspace outside
+`reviews/`, `tests/`, `proposals/` and `worktrees/` below are relative to it. Keep the workspace outside
 git's tracking (for example, through the repository's ignore rules). The review commits nothing, pushes nothing, and
-posts nothing to GitHub, Slack or any other service, except that it publishes the review page (step 6).
+posts nothing to GitHub, Slack or any other service. Its output is one Markdown file, `review.md`, in the workspace.
 
 `<skill>` is this file's folder. Read each file of `<skill>/references/` when a step names it. The scripts and
 templates are in `<skill>/assets/`.
@@ -23,8 +23,6 @@ and every agent of the review. Load the `interpreting-instructions` and `clear-c
 - **Git:** `git worktree add` and `git worktree remove` for worktrees that this review creates under `worktrees/`, and
   `git fetch` of the PR's refs. No other state-changing git command. Test code stays unstaged in the review worktree;
   nothing is staged or committed unless your superior asks.
-- **Publishing the page:** when the user has named a command that publishes a folder (in their instructions or in the
-  request), that command, for the review page, with no question; otherwise a private Artifact.
 
 ## Step 0: pin the code under review
 
@@ -38,7 +36,7 @@ context. Pin the code while you wait for the answer:
 3. Show `git diff --stat <base>...<head> | tail -5` and the file count.
 4. Create a worktree at the reviewed commit, `worktrees/head`.
 
-Tell your superior the reviewed SHA (the one that the final page names and links), the base SHA, the diff base and the
+Tell your superior the reviewed SHA (the one that the final report names), the base SHA, the diff base and the
 file count. Do not wait for a confirmation of these facts.
 
 When the review covers several PRs (a stack, or a set reviewed as one change), read `references/several-prs.md` now.
@@ -148,8 +146,11 @@ test writer per group; each prompt names the test file, the resources and the fi
 
 A finding that no test can prove, but whose correction is clear (for example, a smaller form of new code), can get a
 proposal instead. An agent writes the correction as a patch in `proposals/`, does not apply it to the review worktree,
-and verifies it in its own runtime and worktree: the PR's tests still pass, and the results are unchanged. The page
-shows it in a Proposals tab.
+and verifies it in its own runtime and worktree: the PR's tests still pass, and the results are unchanged. The report
+lists it in its Proposals section.
+
+When the test writers are done, write the test code as `tests.patch` (`references/report-format.md`, "The test
+patch").
 
 ## Step 3b (optional): an alternate design
 
@@ -171,20 +172,21 @@ Rate every finding by `references/axes.md` and `references/classification.md`. T
 ratings are yours. For each ordinary finding, as `references/classification.md` defines it ("Evidence and Change"),
 write the sentence and level of Consequence, Reached and Fix, the Evidence (from step 3), and the Change. Mark the Open
 Questions, the Settled behaviors and, in a review of several PRs merged together, the Merge Order findings
-(`references/several-prs.md`). Write no priority: the build computes it.
+(`references/several-prs.md`). Write no priority: `assets/ratings.py` computes it.
 
-Ask your superior nothing about ratings in this step: you ask at step 6's checkpoint, when the page is published.
+Ask your superior nothing about ratings in this step: you ask at step 6's checkpoint, when the report is written.
 
-## Step 6: the report and the page
+## Step 6: the report
 
-`references/page-format.md` defines every file of this step. Follow it exactly.
+`references/report-format.md` defines `review.md`. Follow it exactly.
 
-1. Write `final-report.md`. Place every item of every reviewer report with the coverage ledger
-   (`references/coverage.md`), until `coverage.py check review.json` prints `complete`. When the check names an item
-   with no How known, a run whose evidence file is missing, or a read without a reason, send the item back to its
+1. Write `review.md`. Place every item of every reviewer report with the coverage ledger (`references/coverage.md`):
+   run `python3 <skill>/assets/coverage.py init <workspace>`, give each item its disposition in `coverage.json`, and
+   repeat `python3 <skill>/assets/coverage.py check <workspace>` until it prints `complete`. When the check names an
+   item with no How known, a run whose evidence file is missing, or a read without a reason, send the item back to its
    reviewer; do not write its How known yourself.
 
-   You may give the placing of ledger items to helper agents, and the drafting of the final report to agents when you
+   You may give the placing of ledger items to helper agents, and the drafting of the report to agents when you
    cannot draft it yourself. When the reviewers' reports are more than you can hold, have one agent merge them first
    into a list of distinct entries. Each entry states one thing, names every item of the reports that says it, and
    records where the reports disagree. The merge can be checked (every item stands in exactly one entry), so a cheaper
@@ -193,64 +195,20 @@ Ask your superior nothing about ratings in this step: you ask at step 6's checkp
    of each of these agents by the rule "Models", under "Rules that apply throughout".
 
    In a review of several PRs (a stack, or a set reviewed as one change), also follow `references/several-prs.md`.
-2. Write a pattern summary for each section (`summaries.json`).
-3. Propose diagrams where they show a mechanism that the text does not: call paths, architecture, namespace
-   relationships. Problems are red. Where a finding's fix has one obvious form (one change, no product decision, no
-   change to a contract that the author owns), add a fix variant to its diagram: the same mechanism with the fix in
-   green. Decide this yourself. Ask only about a doubtful fix or a borderline case, stating the doubt, and leave that
-   variant out until your superior answers.
-4. Write the Methodology document, `page/methodology.md` (`references/page-format.md`, "The Methodology document").
-5. Write the review's further tabs: before the Report, a reference tab for the specification rules (one document per
-   rule, quoting the rule with its link and listing the report sections that cite it); after Reviews and Tests, step
-   3b's "Alternate design" tab, whose summary says that it is a proposal, not a finding.
-6. Write `review.json`, with the change's `purpose` (`feature`, `fix` or `refactor`), and build. The build writes the
-   standard text that every review shares: the "How to use this report" paragraphs, when the config gives no `howto`,
-   and the standard rows of the Terms table. Write only what is particular to this review (`references/page-format.md`,
-   "The config" and "Evidence values, classes and grades").
-   - For a review with evidence files, more than three documents, or a follow-up round, copy
-     `assets/make_config.example.py` to `page/make_config.py`, fill in its settings block, and run it. It writes
-     `review.json` and, under `page/`, cleaned staging copies of the documents and the evidence. For a smaller review,
-     write `review.json` by hand from `assets/review.example.json`, and stage its evidence by hand
-     (`references/page-format.md`, "The config").
-   - Set `layout` to `folder` when the user has named a command that publishes a folder, or asks for a folder;
-     otherwise to `file`.
-   - Run `python3 <skill>/assets/status.py`, then `python3 <skill>/assets/build.py`, each with
-     `scratch/review-<pr>-<short-sha>/review.json`. When the build fails, fix the input; do not weaken the check.
-7. Look at the page once, fix what the look shows, then stop. Headless Chrome (`--headless=new --screenshot=...`)
-   writes the screenshot and then does not exit: run it in the background, and stop the task when the screenshot
-   exists.
-8. Publish the page as soon as it builds and you have read it, before any question to your superior. After each
-   change, rebuild and republish to the same place, so that the link stays.
-   - **Read the page before you publish it.** The Artifact tool asks that a page be read in full before it is
-     published. Meet this through the files that the page was built from, and read only what you have not already
-     seen:
-     1. Do not read the reports and documents on the page again: you have read each of them.
-     2. Read in full every staged evidence file, the test patch, each proposal's patch, and each diagram module or
-        coverage ledger that another agent wrote. Look for local paths, credentials, personal
-        data, and text that is not about the review. Reader agents can do this reading for you; each one reports
-        every such item that it finds, with its file and line. A reader opens every file and reads every line of it;
-        a search by pattern is not a read. Where a line is too long for one read, the reader says so in its report.
-        Give each reader the findings that cite its files. It also reports each sentence of a finding that no line of
-        the finding's evidence supports. Remove such a sentence from the finding, or say in the finding that the
-        evidence does not show it.
-     3. Do not read the rest of the built page. It is this skill's own template, and what the build computes from the
-        files above and from the files that you wrote for the build. The build fails when the finished page holds a
-        string of `forbidden`.
-     4. Remove what the reading found, and build the page again. Then publish it.
-   - Folder layout: publish the whole output folder with the user's publishing command; without such a command, as a
-     private Artifact with each of its files in `files`. With the link, give the text forms for agents:
-     `<link>review.md` and `<link>review.json`.
-   - File layout: publish `review.html` alone as a private Artifact, with no `files`.
-9. When the page is published, first check that the build wrote the test code as a patch beside the page. Then remove
-   every worktree under `worktrees/` with `git worktree remove --force`, one call per worktree (git refuses to remove
-   a worktree with unstaged changes, and the patch now holds them). Stop the runtimes and drop the databases that
-   remain. Keep the rest of the workspace. A later rebuild, such as one after a rating changes, first recreates the
-   head worktree at the reviewed commit and applies the test patch to it.
+2. Open each group section with a short paragraph that names the patterns its findings share.
+3. Write Section 1.4, the method (`references/report-format.md`, "The method").
+4. Run `python3 <skill>/assets/ratings.py <workspace>/review.md --purpose <feature|fix|refactor>` (add
+   `--rules <file>` when your superior changed the priority rules). It checks the rating bullets and writes the
+   ratings block. When it refuses a finding, fix the finding; do not weaken the check.
+5. When the report is written, check that `tests.patch` holds the test code. Then remove every worktree under
+   `worktrees/` with `git worktree remove --force`, one call per worktree (git refuses to remove a worktree with
+   unstaged changes, and the patch now holds them). Stop the runtimes and drop the databases that remain. Keep the
+   rest of the workspace. A later change, such as one after a rating changes, needs no worktree unless it reruns code:
+   then first recreate the head worktree at the reviewed commit and apply the test patch to it.
 
-**Checkpoint:** give your superior the link, and say what the page contains, including any security findings. With the
-link, in one message, ask about the ratings (`references/classification.md`, "Showing the ratings to your superior")
-and about any doubtful fix variant, and list the fix variants that you drew. When your superior answers, change the
-report, rebuild, and republish.
+**Checkpoint:** give your superior the path of `review.md`, and say what it contains, including any security findings.
+In the same message, ask about the ratings (`references/classification.md`, "Showing the ratings to your superior").
+When your superior answers, change the report and run `ratings.py` again.
 
 ## Follow-up round
 
@@ -261,7 +219,7 @@ When the author pushes new commits after a review, run `references/follow-up-rou
 - **Report every bug that the review finds**, including one that existed before the PR.
 - **Run the code** (`references/run-the-code.md`). Engine, driver, isolation and permission code is run against the
   real engine (`references/runtime.md`, "Run the code"). A claim that could not be run says why, and has the Evidence
-  `Code reading` (in a follow-up round, the grade UNVERIFIABLE). Write on the page that the claim was not run, and
+  `Code reading` (in a follow-up round, the grade UNVERIFIABLE). Write in the report that the claim was not run, and
   tell your superior.
 - **Resources.** Load the `machine-resources` skill before you start agents that run code, and before each batch compute
   the budget that it defines, the number of runtimes that may run at once, never more than 6. Measure the available
@@ -291,16 +249,11 @@ When the author pushes new commits after a review, run `references/follow-up-rou
   instruction to load its agent's skills, and a prompt that you write without a brief begins with it too.
 - **Reports.** Save every subagent report to a file, in full, before you summarize it. A summary never replaces the
   report.
-- **Nothing on the page points at the reviewer's machine**: no local path, folder name (`evidence/03/`, `prototype/`)
-  or worktree name, and no workspace file that is not on the page. A document cites an evidence file by its bare name
-  (`12-startup-probe.out`), and repository code by repository-relative path and line. The page includes the evidence
-  that a document cites; a cited file that only copies repository content or third-party source, or a workspace file
-  such as a saved diff, is replaced by the command that shows it.
 - **Plain words.** No metaphors, no undefined shorthand labels, no bare internal ids in messages to your superior.
 - **When the user asks whether the change is ready to approve**, answer the question. Say yes or no, as your own view,
   with the reasons from what the review knows: the Open Questions still unanswered, the open findings by priority, and
   what could not be run. The decision is the user's. It is prudential, and it can rest on things that the review does
   not know, such as a deadline, a blocker, or the order of other work. So do not act as if the decision were yours. You
-  give your view in two places: your answer when the user asks, and the `recommendation` cell of a PR
+  give your view in two places: your answer when the user asks, and the recommendation cell of a PR
   (`references/several-prs.md`, which also says when to write the user's decision). A finding's text never says that it
   blocks an approval or a merge. Do not decline to answer because findings are open.

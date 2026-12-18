@@ -97,10 +97,8 @@ class CoverageTest(unittest.TestCase):
         ev.mkdir(parents=True)
         for name in ("waiters.clj", "waiters.out", "gate.out", "lock.out", "archive.out"):
             (ev / name).write_text("output")
-        (self.base / "final-report.md").write_text(FINAL)
-        self.cfg = self.base / "review.json"
-        self.cfg.write_text(json.dumps({"report": "final-report.md",
-                                        "coverage": {"reports": ["reviews/*.md"], "ledger": "coverage.json"}}))
+        (self.base / "review.md").write_text(FINAL)
+        self.cfg = self.base
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -181,7 +179,7 @@ class CoverageTest(unittest.TestCase):
             else:
                 e["omit"] = "x"
         self.set_dispositions(place)
-        (self.base / "final-report.md").write_text(FINAL.replace("- **Sources:** report 01 (finding 2).", ""))
+        (self.base / "review.md").write_text(FINAL.replace("- **Sources:** report 01 (finding 2).", ""))
         code, out = self.run_quiet(coverage.check)
         self.assertEqual(1, code)
         self.assertIn("section 9.9 is not in the final report", out)
@@ -190,7 +188,7 @@ class CoverageTest(unittest.TestCase):
     def test_citation_of_a_finding_that_does_not_exist_fails(self):
         self.run_quiet(coverage.init)
         self.set_dispositions(lambda e: e.update(omit="x"))
-        (self.base / "final-report.md").write_text(FINAL + "\nSee report 01 (finding 7).\n")
+        (self.base / "review.md").write_text(FINAL + "\nSee report 01 (finding 7).\n")
         code, out = self.run_quiet(coverage.check)
         self.assertIn("cites report 01 finding 7, which does not exist", out)
 
@@ -203,22 +201,6 @@ class CoverageTest(unittest.TestCase):
         code, out = self.run_quiet(coverage.check)
         self.assertIn("stale ledger entry", out)
         self.assertIn("no disposition: report 01, table 3 (Claims table), row 1", out)
-
-    def test_documents_list_left_out_items_with_reasons(self):
-        self.run_quiet(coverage.init)
-
-        def place(e):
-            if "busy means held" in e["text"]:
-                e["omit"] = "a | pipe in the reason"
-            else:
-                e["to"] = ["2.1"]
-        self.set_dispositions(place)
-        left, placed = coverage.documents(str(self.cfg))
-        self.assertIn("1 of 7 items", left["md"])
-        self.assertIn("`with-lock!` busy means held", left["md"])
-        self.assertIn("a \\| pipe in the reason", left["md"])
-        self.assertIn("6 of 7 items", placed["md"])
-        self.assertIn("Section 2.1", placed["md"])
 
     def place_all(self):
         self.run_quiet(coverage.init)
@@ -262,24 +244,6 @@ class CoverageTest(unittest.TestCase):
             self.assertEqual(1, code, weak)
             self.assertIn("without a reason a run is impossible", out, weak)
 
-    def test_how_known_skip_passes_an_old_review(self):
-        bare = "\n".join(l for l in REVIEW.splitlines() if "How known" not in l)
-        (self.base / "reviews" / "01-security.md").write_text(bare)
-        self.cfg.write_text(json.dumps({"report": "final-report.md",
-                                        "coverage": {"reports": ["reviews/*.md"], "ledger": "coverage.json",
-                                                     "how_known": {"skip": "written before the rule"}}}))
-        self.place_all()
-        code, out = self.run_quiet(coverage.check)
-        self.assertNotIn("How known", out)
-
-    def test_missing_config_key_fails_and_skip_passes(self):
-        self.cfg.write_text(json.dumps({"report": "final-report.md"}))
-        with self.assertRaises(SystemExit):
-            coverage.problems(str(self.cfg))
-        self.cfg.write_text(json.dumps({"report": "final-report.md", "coverage": {"skip": "no source reports"}}))
-        self.assertEqual(([], "skipped (no source reports)"), coverage.problems(str(self.cfg)))
-
-
 HAND_WRITTEN = Path(__file__).with_name("testdata") / "hand-written"
 # The ids that `extract` gives the items of 04-failure-modes.md. A ledger finds its items by these ids, so a change to
 # how they are made leaves every saved ledger stale.
@@ -301,10 +265,8 @@ class HandWrittenFormTest(unittest.TestCase):
         (self.base / "reviews" / "evidence" / "04").mkdir(parents=True)
         for name in FAILURE_MODES_EVIDENCE + ["a.out", "b.out"]:
             (self.base / "reviews" / "evidence" / "04" / name).write_text("output")
-        (self.base / "final-report.md").write_text("# Review\n\n## 1. Scope\n")
-        self.cfg = self.base / "review.json"
-        self.cfg.write_text(json.dumps({"report": "final-report.md",
-                                        "coverage": {"reports": ["reviews/*.md"], "ledger": "coverage.json"}}))
+        (self.base / "review.md").write_text("# Review\n\n## 1. Scope\n")
+        self.cfg = self.base
 
     def tearDown(self):
         self.tmp.cleanup()

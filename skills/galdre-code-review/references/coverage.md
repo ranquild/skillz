@@ -10,18 +10,16 @@ Many items can point at one finding.
   a top-level entry of a list under a heading that names checks, ruled-out leads or other perspectives ("Checked and
   clean", "Leads checked and ruled out", "Outside my perspective"). Its id is the report number and a hash of its
   text, so reordering keeps the item, and an edit makes a new item.
-- `coverage.py init review.json` writes the ledger with each item open (`"to": [], "omit": null`). Later runs add new
+- `coverage.py init <workspace>` writes the ledger with each item open (`"to": [], "omit": null`). Later runs add new
   items and mark removed ones `stale`.
 - Give each item `to`, the sections that state its substance (`["2.1"]`, or `["8"]` for a whole section), or `omit`, a
   one-line reason. A citation alone does not carry an item: the section must say what the item says.
-- `coverage.py check review.json` fails when an item is open or stale, a `to` names a missing section, a section that
+- `coverage.py check <workspace>` fails when an item is open or stale, a `to` names a missing section, a section that
   carries a finding does not cite `report NN`, or the report cites a `report NN (finding M)` that does not exist. It
   also fails on an item with no How known, a run whose evidence file is missing, and a read with no reason.
-  `coverage.py todo review.json` lists the same problems without failing.
-- The config key is `"coverage": {"reports": ["reviews/[0-9]*.md"], "ledger": "coverage.json"}`. `build.py` runs the
-  check and fails on any problem. A page with no source reports sets `"coverage": {"skip": "<reason>"}`.
-- The build adds a **Coverage** tab after the other views, which the PR's author reads too: the items left out, each
-  with its reason, and the items placed, each with its sections. The tab is not in "Copy as text" by default.
+  `coverage.py todo <workspace>` lists the same problems without failing.
+- In the workspace, the source reports are `reviews/[0-9]*.md`, the evidence folder of report NN is
+  `reviews/evidence/NN/`, the final report is `review.md`, and the ledger is `coverage.json`.
 
 ## Writing items by hand
 

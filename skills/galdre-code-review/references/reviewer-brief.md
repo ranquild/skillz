@@ -95,7 +95,7 @@ you go. Structure:
 Every table in the report has a `How known` column, with `run: <evidence files>` or `read: <why a run is impossible>`
 in each row. On an item that says something holds, is clean or is ruled out, and is known by a run, the How known ends
 with `; input that would have shown it false: <input>`. `[skill]/references/coverage.md`, "Writing items by hand",
-gives the form of each kind of item. The page build refuses an item without a How known, a run whose evidence file is
+gives the form of each kind of item. The coordinator's coverage check refuses an item without a How known, a run whose evidence file is
 missing, and a read without a reason. Before you hand back, run
 `python3 [skill]/assets/coverage.py form <your report>`, and correct each item that it names.
 

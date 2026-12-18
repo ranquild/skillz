@@ -36,7 +36,7 @@ teardown, SQL dialects.
   - a shared cluster or a cloud account that the user names;
   - injecting the failure in a test, where the engine's behavior is known.
 - When none works, the claim says `read:` with the alternatives tried, and its Evidence is `Code reading` (in a
-  follow-up round, its grade is UNVERIFIABLE). Write on the page, in the finding and in the Methodology document, that
+  follow-up round, its grade is UNVERIFIABLE). Write in the report, in the finding and in its Method section, that
   the review did not run the code, and who ran it (the author's runs are evidence, not a substitute). Tell your
   superior.
 - For isolation code, the run includes an enumeration: as the isolated user, try every source of data that the engine
