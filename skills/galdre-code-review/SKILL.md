@@ -192,8 +192,7 @@ Ask your superior nothing about severities in this step: you ask at step 6's che
    of each of these agents by the rule "Models", under "Rules that apply throughout".
 
    In a review of several PRs (a stack, or a set reviewed as one change), also follow `references/several-prs.md`.
-2. Write the method part of Section 1 (`references/report-format.md`, "The method").
-3. When the report is written, check that `tests.patch` holds the test code. Then remove every worktree under
+2. When the report is written, check that `tests.patch` holds the test code. Then remove every worktree under
    `worktrees/` with `git worktree remove --force`, one call per worktree (git refuses to remove a worktree with
    unstaged changes, and the patch now holds them). Stop the runtimes and drop the databases that remain. Keep the
    rest of the workspace. A later change, such as one after a severity changes, needs no worktree unless it reruns code:

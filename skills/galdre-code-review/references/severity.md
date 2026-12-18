@@ -17,7 +17,7 @@ Gather these facts before the reviewers start (`SKILL.md` step 1), and give them
   or agent, or one that someone steers on purpose), and whether reads count as well as writes and deletes.
 
 Look for each fact first in the repository and in the change's description. Ask your superior for what you cannot
-find. A fact that nobody can give yet is an open question (below). Write the context into Section 1 of the report.
+find. A fact that nobody can give yet is an open question (below).
 
 ## Severity
 

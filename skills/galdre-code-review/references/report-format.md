@@ -5,22 +5,16 @@ reads its section numbers and its `report NN` citations.
 
 ## The layout of `review.md`
 
-- One `#` title: `# Code review: <PR title or branch>`.
-- **`## 1. Scope`**: one paragraph on what was reviewed and the most serious findings, then:
-  - the reviewed commit, the base commit, the diff base, the file count, and any part of the change that the review
-    did not read;
-  - the context that the review assumed: what the change is for, how the product is deployed, the threat model
-    (`references/severity.md`);
-  - how the review was done ("The method" below);
-  - in a review of several PRs, the table of PRs (`references/several-prs.md`).
-- **`## 2. High`**, **`## 3. Medium`**, **`## 4. Low`**: the findings, by severity (`references/severity.md`), each a
+- One `#` title: `# Code review: <PR title or branch> at <reviewed short sha>`. The report has no introduction:
+  the findings follow the title.
+- **`## 1. High`**, **`## 2. Medium`**, **`## 3. Low`**: the findings, by severity (`references/severity.md`), each a
   `### N.M` subsection. Within a section, put findings that share a cause together. Leave out a severity section that
-  has no finding.
+  has no finding, and number the rest on.
 - **Further sections**, in this order, where the review has them, numbered on from the last:
   - `Open questions`: each a `### N.M` entry (`references/severity.md`).
   - `Settled`: behaviors chosen on purpose that a reader would otherwise question, each "<who> chose <what>".
   - `Proposals`: for each patch of `proposals/`, its file name, a one-paragraph summary, the findings that it corrects
-    (`Section 3.2`), and how it was verified.
+    (`Section 2.1`), and how it was verified.
   - `Disproven findings`: each with the test or run that disproved it.
   - `Changes to the initial assessment`: the last section of a first round. Statements from the first skim or from
     the coordinator that the review showed to be wrong.
@@ -55,15 +49,8 @@ reads its section numbers and its `report NN` citations.
 - **Show text and code; do not describe them inline.** A quotation or an expression goes in a fenced code block.
 - **Keep locations out of sentences.** File and line go in `**Where:**`.
 - **One problem per finding.** Two faults in one docstring are two findings, unless one repair fixes both.
-- **References:** write `Section 2.3`, `report 04` and `report 04 (finding 2)`. Cite an evidence file by its path in
+- **References:** write `Section 1.3`, `report 04` and `report 04 (finding 2)`. Cite an evidence file by its path in
   the workspace (`reviews/evidence/04/startup-probe.out`).
-
-## The method
-
-The method part of Section 1 says how the review was done: each perspective and its report number, the runtime in
-which each reviewer ran code, which databases or services ran live and which were only read, what could not be run and
-why, the test writers, the lead audit, the base-commit check, and any follow-up rounds. A short list; this is a record,
-not an argument.
 
 ## The test patch
 

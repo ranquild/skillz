@@ -74,8 +74,7 @@ UNVERIFIABLE, not FIXED: the test broke.
    - A finding whose severity the round corrected says so in its grade sentence, with the fact that changed.
    - An answered open question records who answered and what. It then becomes fixed (graded FIXED), settled (moved to
      the settled section), or a finding with a severity.
-   - Section 1 states both commits, and lists the findings not done (any grade but FIXED, DISMISSED or REFUTED, and
-     every new finding) by severity. Its method part gets a paragraph for the round.
+   - The title names the new head.
    - The round renumbers no earlier section. It appends its own sections after the last section of the first round:
      new findings, new open questions, the citation table and, when step 8 ran, the comment table.
    - A test that the round wrote is named in the sentence of the grade, and its code goes into the round's

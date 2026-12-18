@@ -38,7 +38,7 @@ In a review of several PRs (a stack, or a set reviewed as one change), give ever
 
 ## The table of PRs
 
-In Section 1, write a table with one row per PR, bottom of the stack first, with the columns `PR`,
+In a section `PRs`, before the open questions, write a table with one row per PR, bottom of the stack first, with the columns `PR`,
 `Stacked on`, `Graded head`, `State`, `Findings not done`, `Reviewer agent's recommendation` and `Decision`:
 
 - `State` is the PR's state on GitHub when you last checked (`gh pr view <n> --json state,headRefOid`), with a note
@@ -70,14 +70,14 @@ step 9 of `references/follow-up-round.md` is part of it, not a later cleanup:
 - Give every new finding its `**PR:**` bullet, and check the bullets of the regraded findings. Attribute by `git blame`
   of the cited lines at the new head, never by which PR's diff contains the file, then judge ("The report" above). Take a
   finding's citations from the citation table of that file's step 4 when the finding has rows there.
-- Then update the PR's row in the table of PRs: its graded head, its state, its counts, and its recommendation for
-  the graded head (or remove the recommendation). Update Section 1's list of the findings not done.
+- Then update the PR's row in the table of PRs: its graded head, its state, its counts of findings not done, and its recommendation
+  for the graded head (or remove the recommendation).
 - A round's other work goes where the first round's work of the same kind is, in the same step: its test code into
   `tests.patch`, its reports into the coverage ledger, any correction of the review's own earlier work into "Changes
-  to the initial assessment", and any change of method (live databases or not, for example) into the method part of Section 1.
-- A grade that exists only in a regrade file, a comment or a chat message is not recorded. The report's FIXED and OPEN
-  counts must always describe the latest graded heads.
-- The method part of Section 1 states, for each PR, what its grades rest on: the review's own tests, a live run, or the
+  to the initial assessment".
+- A grade that exists only in a regrade file, a comment or a chat message is not recorded. The report's grades and the
+  table of PRs must always describe the latest graded heads.
+- Each grade sentence states what the grade rests on: the review's own tests, a live run, or the
   author's runs. Code that touches a database engine, a driver, isolation or permissions is run against the engine
   (`references/runtime.md`, "Run the code"). A `recommendation` to approve that rests on reading, because no run was
   possible, says why; get an independent second reader of that code before you write the recommendation.
