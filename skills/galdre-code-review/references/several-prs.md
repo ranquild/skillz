@@ -1,12 +1,12 @@
 # A review of several PRs
 
 Read this file at step 0 when the review covers several PRs (a stack, or a set reviewed as one change). It adds to
-`SKILL.md` steps 5 and 6, to `references/classification.md`, to `references/report-format.md` and to
+`SKILL.md` steps 5 and 6, to `references/severity.md`, to `references/report-format.md` and to
 `references/follow-up-round.md`.
 
-## Merge Order findings
+## Merge-order findings
 
-**Merge Order**, in a review of several PRs merged together: a test, or other code, that is right on its own PR and
+In a review of several PRs merged together, a merge-order finding is a test, or other code, that is right on its own PR and
 fails once another PR is merged under it. Neither PR can carry the fix alone, so the PR that merges second fixes it
 when it rebases. The finding names that PR under the author's planned order, and says what changes if the order
 changes; with no planned order it names both PRs and says that the second to merge acts. A finding that one PR can fix
@@ -27,25 +27,24 @@ In a review of several PRs (a stack, or a set reviewed as one change), give ever
 ## The bullets of a finding
 
 - In a review of several PRs (a stack, or a set reviewed as one change), `**PR:** #<primary> (also #<n>, #<m>).` in
-  every section that has a rating bullet: a Settled record, a disproven finding, and a finding that is a whole
-  `## N.` section need one too, and a section of information needs none. The primary PR is where the cause lives; an
+  every finding, open question and disproven finding. The primary PR is where the cause lives; an
   "also" PR holds a necessary part of the cause. "The report" above says how to attribute.
   - When the cause is in code that the PRs sit on, which the bullet calls `master`, and a PR only exposes that code,
     write that PR as primary and `master` in the also list: `**PR:** #14 (also master).`
   - When your judgment differs from what `git blame` of the cited lines shows, say why in a clause after a
     semicolon: `**PR:** #13 (also #12); blame gives #12 more lines, but the cost is #13's views.`
-- In a Merge Order finding, `**Who acts:**` the PR that updates the code, and what changes if the merge order
+- In a merge-order finding, `**Who acts:**` the PR that updates the code, and what changes if the merge order
   changes.
 
 ## The table of PRs
 
-In `### 1.2 Summary`, write a table with one row per PR, bottom of the stack first, with the columns `PR`,
+In Section 1, write a table with one row per PR, bottom of the stack first, with the columns `PR`,
 `Stacked on`, `Graded head`, `State`, `Findings not done`, `Reviewer agent's recommendation` and `Decision`:
 
 - `State` is the PR's state on GitHub when you last checked (`gh pr view <n> --json state,headRefOid`), with a note
   when its head has moved past the graded head.
-- `Findings not done` counts, by suggested priority, the findings not done that have the PR as primary, and separately
-  those that have it as primary or as an "also" PR; use the second count for the Open Questions, each of which bears
+- `Findings not done` counts, by severity, the findings not done that have the PR as primary, and separately those
+  that have it as primary or as an "also" PR; use the second count for the open questions, each of which bears
   on every PR that it names. A finding is not done while its grade is any but FIXED, DISMISSED or REFUTED.
 - `Reviewer agent's recommendation` is your own recommendation for the PR. Write it on your own judgment, without
   asking. At every regrade, write it again for the graded head, or remove it. A stacked PR contains the code of the
@@ -72,14 +71,13 @@ step 9 of `references/follow-up-round.md` is part of it, not a later cleanup:
   of the cited lines at the new head, never by which PR's diff contains the file, then judge ("The report" above). Take a
   finding's citations from the citation table of that file's step 4 when the finding has rows there.
 - Then update the PR's row in the table of PRs: its graded head, its state, its counts, and its recommendation for
-  the graded head (or remove the recommendation). Run `assets/ratings.py`, and update the opening paragraphs of the
-  groups.
+  the graded head (or remove the recommendation). Update Section 1's list of the findings not done.
 - A round's other work goes where the first round's work of the same kind is, in the same step: its test code into
   `tests.patch`, its reports into the coverage ledger, any correction of the review's own earlier work into "Changes
-  to the initial assessment", and any change of method (live databases or not, for example) into Section 1.4.
+  to the initial assessment", and any change of method (live databases or not, for example) into the method part of Section 1.
 - A grade that exists only in a regrade file, a comment or a chat message is not recorded. The report's FIXED and OPEN
   counts must always describe the latest graded heads.
-- Section 1.4 (Method) states, for each PR, what its grades rest on: the review's own tests, a live run, or the
+- The method part of Section 1 states, for each PR, what its grades rest on: the review's own tests, a live run, or the
   author's runs. Code that touches a database engine, a driver, isolation or permissions is run against the engine
   (`references/runtime.md`, "Run the code"). A `recommendation` to approve that rests on reading, because no run was
   possible, says why; get an independent second reader of that code before you write the recommendation.

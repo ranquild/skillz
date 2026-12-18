@@ -63,65 +63,23 @@ UNVERIFIABLE, not FIXED: the test broke.
    and its recommendation disagree, the recommendation decides. Record "addressed in substance; the suggested test was
    not added" where it applies.
 9. **The report.** Update `review.md` by the same `references/report-format.md`, in a new workspace:
-   - Keep every earlier finding's number. Add the bullet `**At <short sha>:** <GRADE>. <one sentence>.` after its rating
-     bullets, one per round. Record a corrected rating with `**Rating changed:**`, and an answered Open Question with
-     `**Answer:**`: "The report of a round" below gives both bullets, and says what an answered Open Question
-     becomes.
+   - Keep every earlier finding's number. Add the bullet `**At <short sha>:** <GRADE>. <one sentence>.` after its first
+     bullets, one per round; the last one is the finding's current grade. A settled behavior and a disproven finding
+     take no grade.
    - **Rewrite each OPEN or CHANGED finding for the new head.** Its `**Where:**`, its `**Current text:**` or
-     `**Current code:**`, and its `**Problem:**` describe the new head: the files, the lines, the quoted text and the
-     behavior there. Move those bullets, as they were, into a last bullet `**Earlier, at <reviewed short sha>:**`,
-     nested and unchanged.
-   - A finding whose files did not change between the two commits keeps its bullets as written, and gets no
-     `**Earlier, at ...:**` bullet.
-   - A FIXED, DISMISSED or REFUTED finding keeps its `**Where:**`, its `**Current text:**` or `**Current code:**`, and
-     its `**Problem:**` as written. Its grade bullet says what changed.
-   - Section 1 states both commits. Its counts and its list of what is still open come from `assets/ratings.py`
-     ("The report of a round" below): run it after every grade.
-   - New findings and new Open Questions go in new sections, rated as in the first round. The citation table and, when
-     step 8 ran, the comment table are sections of their own. "The report of a round" below says where a round's
-     sections go.
-   - Section 1.4 (Method) gets a paragraph for the round.
-
-## The report of a round
-
-These rules add to `references/report-format.md` for the report of a follow-up round.
-
-The bullets of a finding, at their places in the order of "The other bullets" there:
-
-- In a follow-up round only, `**At <short sha>:** <GRADE>. <one sentence>.`, one bullet per round; the last one is the
-  finding's current grade. Nothing but the sha stands before the colon (a PR number or a second sha goes after the
-  grade). GRADE is OPEN, FIXED, CHANGED, REFUTED, UNVERIFIABLE or DISMISSED ("Grades" above). `ratings.py` refuses
-  any other word, and any other form of the bullet. A Settled record and a disproven finding carry no such bullet.
-- In a follow-up round, `**Rating changed:**` in a finding whose rating the round corrected: which axis, from what
-  to what, and the fact that changed.
-- In an Open Question that a follow-up round finds answered, `**Answer:**` who answered and what, in every case.
-  The rest of the finding then follows the answer:
-  - The code changed to the chosen behavior: the finding keeps its `[Open Question]` label, and gets the round's
-    grade FIXED.
-  - The current behavior was the choice: the finding becomes a Settled record, with no label, the one rating bullet
-    `**Evidence:** Settled.` and no grade. Its text says who chose what.
-  - The answer leaves a defect: the finding becomes an ordinary finding. The label goes, all five axes are rated
-    (Reached is known now), and the finding gets the round's grade like any other finding.
-- A test that a later round wrote is named in the sentence of the grade, and its code goes into the round's
-  `tests.patch`.
-- In a follow-up round only, on a finding that the round rewrote, `**Earlier, at <short sha>:** <what changed, in one
-  clause>.` as the finding's last bullet.
-  It holds the finding's earlier `**Where:**`, `**Current text:**` or `**Current code:**`, and `**Problem:**` as nested
-  bullets, indented two spaces, exactly as they read before the round rewrote them (step 9 above).
-
-The report and its generated status:
-
-- A follow-up round renumbers no earlier section, and appends its own sections after the last section of the first
-  round, `## N. Changes to the initial assessment`: new findings, new Open Questions, the citation table and, when the
-  round has one, the comment table.
-- In a follow-up round, add to `### 1.1 Terms` the row `Reviewed commit, new head` (the two commits) and one row per
-  grade, with the meanings of "Grades" above.
-- `<!-- status:begin -->` and `<!-- status:end -->`, in 1.2 of a follow-up round: the counts, by priority and grade,
-  of every finding except the Settled and the Disproven, and every finding not done, by priority. The grade comes
-  from the finding's `**At <sha>:**` bullets. A finding without such a bullet (a finding new in the round) is counted
-  as "Not graded", and is listed among the findings not done.
-- Every tool that reads grades imports `load_grades` from `assets/ratings.py`. Never parse the `**At <sha>:**`
-  bullets with a pattern of your own.
+     `**Current code:**`, and its `**Problem:**` describe the new head. Move those bullets, as they were, into a last
+     bullet `**Earlier, at <reviewed short sha>:** <what changed, in one clause>.`, nested and unchanged. A finding
+     whose files did not change keeps its bullets as written.
+   - A FIXED, DISMISSED or REFUTED finding keeps its bullets as written. Its grade bullet says what changed.
+   - A finding whose severity the round corrected says so in its grade sentence, with the fact that changed.
+   - An answered open question records who answered and what. It then becomes fixed (graded FIXED), settled (moved to
+     the settled section), or a finding with a severity.
+   - Section 1 states both commits, and lists the findings not done (any grade but FIXED, DISMISSED or REFUTED, and
+     every new finding) by severity. Its method part gets a paragraph for the round.
+   - The round renumbers no earlier section. It appends its own sections after the last section of the first round:
+     new findings, new open questions, the citation table and, when step 8 ran, the comment table.
+   - A test that the round wrote is named in the sentence of the grade, and its code goes into the round's
+     `tests.patch`.
 
 ## Several PRs
 
@@ -129,12 +87,12 @@ When the review covers several PRs, `references/several-prs.md` says how each PR
 
 ## Rules
 
-- Grade every earlier finding that takes a grade ("The report of a round" above, at the `**At <short sha>:**`
-  bullet, names the two kinds that take none). Such a finding with no grade is a gap in the round.
-- An earlier finding's ratings stay unless the new head changes a fact that a rating rests on. Ask your superior
-  before you change a rating.
-- The round asks about the ratings of new findings only after the report is written (`references/classification.md`,
-  "Showing the ratings to your superior").
+- Grade every earlier finding except the settled and the disproven. Such a finding with no grade is a gap in the
+  round.
+- An earlier finding's severity stays unless the new head changes a fact that it rests on. Ask your superior before
+  you change a severity.
+- The round asks about the severities of new findings only after the report is written (`references/severity.md`,
+  "Showing the severities to your superior").
 - Do not run a test whose setup rewrites a tracked file in the worktree; find a check that only reads.
 - Tear down every runtime and database as `references/runtime.md` says, and remove this round's worktrees as
   `SKILL.md` step 6 says.

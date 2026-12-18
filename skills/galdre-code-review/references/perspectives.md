@@ -104,8 +104,8 @@ reader take only one meaning from it?
    the code cannot produce; a test description that claims more than its assertions check. Forward-looking prose is a
    finding unless marked as such. Check also the text that the diff did not change but whose subject it did: a spec's
    pointers into the code, an error message's advice, a setting's description. Report every false item.
-   `references/axes.md` ("Consequence") decides which ones are False (false formal documentation) and which
-   are Untidy (test comments and descriptions, descriptions of merged PRs).
+   `references/severity.md` ("Severity") decides which ones are High (false formal documentation) and which
+   are Low (test comments and descriptions, descriptions of merged PRs).
 2. **Then style, item by item.** Load the `docstrings` skill and apply each of its rules to each item. Style is a
    separate pass from accuracy. Check, at least:
    - **the contract test**: each sentence stays true after a full rewrite of the body; a sentence about how the body

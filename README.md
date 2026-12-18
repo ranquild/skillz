@@ -7,8 +7,8 @@ calls for it. Each folder under `skills/` is one skill.
 
 **`galdre-code-review`** reviews a pull request, a branch or a commit with several agents. Each reviewer takes one
 perspective, such as security or blast radius, and runs the code in a runtime of its own. A finding is proven or
-disproven by a test where a test can be written. Each finding is rated on five axes of fact, and a script
-computes a suggested priority from them. The result is one plain Markdown file.
+disproven by a test where a test can be written. Each finding gets a severity, and the result is one plain
+Markdown file.
 
 **`clear-communication`** guides an agent in writing prose that a reader cannot misread, and in repairing prose that
 can be misread. It names the kinds of ambiguity, gives principles, and works through faulty sentences and passages.

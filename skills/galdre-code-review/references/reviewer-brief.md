@@ -51,24 +51,16 @@ database and the log that your prompt gives. Before you start, read the run-the-
 
 Tear down your runtime and database when you finish, including on failure.
 
-**Rate each finding by facts.** Read `[skill]/references/axes.md`. For each finding, write one sentence of fact for each
-of three axes, and propose the level that the sentence supports:
-
-- Consequence, the worst outcome. A finding about the code is Severe, Wrong, Fragile or Friction; a finding about
-  prose is False, Unclear or Untidy;
-- Reached, the condition under which the outcome happens: Always, Common, Rare, Unsupported or Unknown;
-- Fix, the smallest correction: Line, Local or Design.
-
-Write no verdict on the change and no priority.
+**Propose a severity for each finding.** Read `[skill]/references/severity.md`, "Severity". For each finding, write
+one sentence that states the worst outcome and the condition under which it happens, and propose the severity (High,
+Medium or Low) that the sentence supports. Write no verdict on the change.
 
 **Batch independent tool calls.** Every turn re-reads your whole context. Put calls that do not need each other's
 results in one turn: several file reads, several line ranges, a grep and an unrelated read, a report append and the
 next probe.
 
 **Evidence.** Save every probe that you run, and its raw output, under `[workspace]/reviews/evidence/<NN>/`, where `NN`
-is the number that your prompt gives. Cite each file by its bare name in backticks (`probe_flow.py`, not
-`evidence/01/probe_flow.py`). The report goes to people who cannot see this machine, so it names no folder, worktree, or
-workspace file. To refer to repository code, give the repository-relative path and line at the reviewed commit; to refer
+is the number that your prompt gives. In a How known, cite each file by its bare name in backticks (`probe_flow.py`). To refer to repository code, give the repository-relative path and line at the reviewed commit; to refer
 to a diff, give the git command that produces it.
 
 **Report.** Write to `[workspace]/reviews/`, under the file name that your prompt gives. Create it early and append as
@@ -76,11 +68,10 @@ you go. Structure:
 
 1. A title, then a one-paragraph scope: what you examined and how.
 2. **Terms**: a short glossary of every term that a reader needs (for example "ledger: the `job_runs` table").
-3. Findings, the worst Consequence first. For each:
+3. Findings, the most severe first. For each:
    - a heading `### <n>. <statement>`;
    - a `**How known:**` line: `run: <evidence files>`, or `read: <why a run is impossible>`;
-   - three lines, `**Consequence:** <Level>. <sentence>`, `**Reached:** <Level>. <sentence>` and
-     `**Fix:** <Level>. <sentence>`;
+   - a line `**Severity:** <High|Medium|Low>. <sentence>`;
    - **Statement** and **Summary** by the `clear-communication` skill;
    - details in plain technical prose: the code path with file:line citations, a concrete failure scenario, the
      evidence files, and whether the problem existed before this PR.
@@ -102,5 +93,5 @@ missing, and a read without a reason. Before you hand back, run
 Prose rules: plain words, no metaphors, no undefined shorthand, no editorializing. A reader who starts at the top must
 understand each finding without other documents. An empty findings section is a valid outcome; do not pad.
 
-As your final message, return a short summary: the number of findings at each Consequence level, and one line per
+As your final message, return a short summary: the number of findings at each severity, and one line per
 finding.

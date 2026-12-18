@@ -1,6 +1,6 @@
 ---
 name: galdre-code-review
-description: Interactive, multi-agent review of a PR, branch or commit in any codebase. Skims the change, settles the context that the ratings need, agrees review perspectives with your superior (security, a prose pass, and DRY and code bloat are always included), runs one reviewer subagent per perspective with its own isolated runtime (a REPL or a test process), proves or disproves findings with failing tests, checks proven findings against the base commit, rates each finding on five axes of fact (consequence, how it is reached, fix, evidence, change against the base commit) from three of which a script computes a suggested priority, and writes the review as one plain Markdown file. Has a follow-up round that grades each earlier finding at the author's new head. Use when your superior asks for a code review of a PR, branch, or commit and wants the full process, asks to re-check a review after new commits, or invokes this skill by name.
+description: Interactive, multi-agent review of a PR, branch or commit in any codebase. Skims the change, settles the context that the review needs, agrees review perspectives with your superior (security, a prose pass, and DRY and code bloat are always included), runs one reviewer subagent per perspective with its own isolated runtime (a REPL or a test process), proves or disproves findings with failing tests, checks proven findings against the base commit, gives each finding a severity, and writes the review as one plain Markdown file. Has a follow-up round that grades each earlier finding at the author's new head. Use when your superior asks for a code review of a PR, branch, or commit and wants the full process, asks to re-check a review after new commits, or invokes this skill by name.
 ---
 
 # Code review
@@ -48,7 +48,7 @@ Before step 1, wait for the answer about the sources of context.
 Read the PR description and skim the diff. For a large PR, read only the file list and the central files, and say
 which parts you did not read.
 
-**Context.** Before any reviewer starts, settle the facts that the ratings need (`references/classification.md`,
+**Context.** Before any reviewer starts, settle the facts that the review needs (`references/severity.md`,
 "Settle the context first"). Read what bears on the change in the sources of context that your superior named at
 step 0. Read the project's own instructions too (`CLAUDE.md`, `AGENTS.md`, contributing rules): a breach of a project
 rule is a finding like any other. Have one subagent on a cheaper model copy the project's rules, with
@@ -128,10 +128,10 @@ report like the others: it joins the coverage ledger, and each claim that fails 
 List the findings that a test can prove or disprove, grouped by the test file that each test belongs in, so that no
 two agents edit one file. Give each finding a basis, the source of its "correct behavior":
 - **PR**: what the PR itself says it does. Before you write "PR", check the claim against the PR's description,
-  docstrings and own tests. A PR that does a thing on purpose (a docstring says so, a test pins it) is Settled, not a
-  bug, unless the review argues that the choice is wrong (`references/classification.md`).
+  docstrings and own tests. A PR that does a thing on purpose (a docstring says so, a test pins it) is settled, not a
+  bug, unless the review argues that the choice is wrong (`references/severity.md`).
 - **target**: an external design input, such as step 1's target design. The test is still written; the report presents
-  the finding as an Open Question for the owner of that design.
+  the finding as an open question for the owner of that design.
 
 **Checkpoint:** show your superior the grouping, the file ownership, each finding's basis, and how many processes the
 test writers will start.
@@ -141,8 +141,8 @@ test writer per group; each prompt names the test file, the resources and the fi
 - A finding whose test passes is disproven: keep the test text and the evidence, and move the finding to the report's
   "Disproven findings" section. The exception is a gap test, for a finding of the form "no test pins this behavior":
   it passes on the reviewed code, and must fail with the PR's change reverted.
-- When reviewers rate the Consequence of one behavior at different levels, test that finding first. The test result
-  sets the Consequence, and the report records the disagreement.
+- When reviewers judge the outcome of one behavior differently, test that finding first. The test result sets the
+  severity, and the report records the disagreement.
 
 A finding that no test can prove, but whose correction is clear (for example, a smaller form of new code), can get a
 proposal instead. An agent writes the correction as a patch in `proposals/`, does not apply it to the review worktree,
@@ -161,20 +161,17 @@ When several findings come from one design choice, and your superior wants the a
 
 After the tests, tell your superior in one line that this step starts one more process. Create a worktree at the base
 commit, `worktrees/base`, and run one subagent with `references/baseline-brief.md`, once, with one runtime. Name this
-PR's specific comparison in its prompt (`references/classification.md`, "Evidence and Change").
+PR's specific comparison in its prompt (`references/severity.md`, "Change against the base commit").
 
-The check covers the proven findings, and each other finding that `references/classification.md` ("Evidence and
-Change") says needs the check before it gets a class. The same section says how each finding then gets its Change.
+The check covers the proven findings, and each other finding that `references/severity.md` ("Change against the
+base commit") says needs the check.
 
-## Step 5: rate
+## Step 5: severity
 
-Rate every finding by `references/axes.md` and `references/classification.md`. The reviewers proposed levels; the final
-ratings are yours. For each ordinary finding, as `references/classification.md` defines it ("Evidence and Change"),
-write the sentence and level of Consequence, Reached and Fix, the Evidence (from step 3), and the Change. Mark the Open
-Questions, the Settled behaviors and, in a review of several PRs merged together, the Merge Order findings
-(`references/several-prs.md`). Write no priority: `assets/ratings.py` computes it.
+Give every finding its severity, evidence and change by `references/severity.md`. The reviewers proposed severities;
+the final ones are yours. Separate the open questions, the settled behaviors and the disproven findings.
 
-Ask your superior nothing about ratings in this step: you ask at step 6's checkpoint, when the report is written.
+Ask your superior nothing about severities in this step: you ask at step 6's checkpoint, when the report is written.
 
 ## Step 6: the report
 
@@ -190,25 +187,21 @@ Ask your superior nothing about ratings in this step: you ask at step 6's checkp
    cannot draft it yourself. When the reviewers' reports are more than you can hold, have one agent merge them first
    into a list of distinct entries. Each entry states one thing, names every item of the reports that says it, and
    records where the reports disagree. The merge can be checked (every item stands in exactly one entry), so a cheaper
-   model may do it. Draft the report from that list. A drafter writes from ratings that you have set and from reports
+   model may do it. Draft the report from that list. A drafter writes from severities that you have set and from reports
    that it does not judge, and the ledger shows an item that it drops, so a cheaper model may draft. Choose the model
    of each of these agents by the rule "Models", under "Rules that apply throughout".
 
    In a review of several PRs (a stack, or a set reviewed as one change), also follow `references/several-prs.md`.
-2. Open each group section with a short paragraph that names the patterns its findings share.
-3. Write Section 1.4, the method (`references/report-format.md`, "The method").
-4. Run `python3 <skill>/assets/ratings.py <workspace>/review.md --purpose <feature|fix|refactor>` (add
-   `--rules <file>` when your superior changed the priority rules). It checks the rating bullets and writes the
-   ratings block. When it refuses a finding, fix the finding; do not weaken the check.
-5. When the report is written, check that `tests.patch` holds the test code. Then remove every worktree under
+2. Write the method part of Section 1 (`references/report-format.md`, "The method").
+3. When the report is written, check that `tests.patch` holds the test code. Then remove every worktree under
    `worktrees/` with `git worktree remove --force`, one call per worktree (git refuses to remove a worktree with
    unstaged changes, and the patch now holds them). Stop the runtimes and drop the databases that remain. Keep the
-   rest of the workspace. A later change, such as one after a rating changes, needs no worktree unless it reruns code:
+   rest of the workspace. A later change, such as one after a severity changes, needs no worktree unless it reruns code:
    then first recreate the head worktree at the reviewed commit and apply the test patch to it.
 
 **Checkpoint:** give your superior the path of `review.md`, and say what it contains, including any security findings.
-In the same message, ask about the ratings (`references/classification.md`, "Showing the ratings to your superior").
-When your superior answers, change the report and run `ratings.py` again.
+In the same message, ask about the severities (`references/severity.md`, "Showing the severities to your superior").
+When your superior answers, change the report.
 
 ## Follow-up round
 
@@ -251,7 +244,7 @@ When the author pushes new commits after a review, run `references/follow-up-rou
   report.
 - **Plain words.** No metaphors, no undefined shorthand labels, no bare internal ids in messages to your superior.
 - **When the user asks whether the change is ready to approve**, answer the question. Say yes or no, as your own view,
-  with the reasons from what the review knows: the Open Questions still unanswered, the open findings by priority, and
+  with the reasons from what the review knows: the open questions still unanswered, the open findings by severity, and
   what could not be run. The decision is the user's. It is prudential, and it can rest on things that the review does
   not know, such as a deadline, a blocker, or the order of other work. So do not act as if the decision were yours. You
   give your view in two places: your answer when the user asks, and the recommendation cell of a PR

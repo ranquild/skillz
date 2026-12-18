@@ -21,7 +21,7 @@ failing test should show.] Read the cited report sections and the code that they
 
 **Basis.** Each finding is marked:
 - **PR**: the correct behavior follows from what the PR states it does. If the PR does the opposite on purpose (a
-  docstring says so, or one of its own tests pins it), report it: the finding becomes Settled, or an Open Question if
+  docstring says so, or one of its own tests pins it), report it: the finding becomes settled, or an open question if
   the review doubts the choice.
 - **target**: the correct behavior follows from an external design input ([path to the target]). Write the test
   anyway, with a test description that states the target behavior plainly, and record "basis: target".
